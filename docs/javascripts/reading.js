@@ -147,6 +147,16 @@
       var count = library.querySelector("[data-library-count]");
       var empty = library.querySelector("[data-library-empty]");
       var savedToggle = library.querySelector("[data-library-saved]");
+      var expand = library.querySelector("[data-library-expand]");
+      var panel = library.querySelector(".hm-library-panel");
+      function showPanel(open) {
+        panel.hidden = !open;
+        expand.setAttribute("aria-expanded", String(open));
+      }
+      if (expand && panel) listen(expand, "click", function () {
+        showPanel(panel.hidden);
+        if (!panel.hidden && query) query.focus({ preventScroll: true });
+      });
       var defaultScope = library.getAttribute("data-library-default-scope") || "all";
       var scope = defaultScope;
       var onlySaved = false;
@@ -161,6 +171,7 @@
           element: entry,
           id: entry.getAttribute("data-id"),
           scope: entry.getAttribute("data-scope"),
+          kind: entry.getAttribute("data-kind"),
           year: entry.getAttribute("data-year") || "",
           topics: Array.isArray(topics) ? topics : [],
           search: normalized(entry.getAttribute("data-search") || entry.textContent)
@@ -173,7 +184,8 @@
         var selectedTopic = topic ? topic.value : "";
         var shown = 0;
         entries.forEach(function (entry) {
-          var matches = (scope === "all" || entry.scope === scope) &&
+          var matches = (scope === "all" || entry.scope === scope || entry.kind === scope ||
+            (scope === "电影" && entry.topics.indexOf("电影") >= 0)) &&
             (!selectedYear || selectedYear === "all" || entry.year === selectedYear) &&
             (!selectedTopic || selectedTopic === "all" || entry.topics.indexOf(selectedTopic) >= 0) &&
             (!onlySaved || saved.has(entry.id)) &&
@@ -182,13 +194,16 @@
           if (matches) shown += 1;
         });
         if (count) count.textContent = "显示 " + shown + " / " + entries.length + " 项内容";
+        var filtered = !!(words.length || selectedYear || selectedTopic);
+        if (expand) expand.classList.toggle("is-filtered", filtered);
+        if (count) count.hidden = !filtered && !onlySaved;
         if (empty) empty.hidden = shown > 0;
         library.querySelectorAll("[data-library-scope]").forEach(function (button) {
           button.setAttribute("aria-pressed", String(button.getAttribute("data-library-scope") === scope));
         });
         if (savedToggle) {
           savedToggle.setAttribute("aria-pressed", String(onlySaved));
-          savedToggle.textContent = onlySaved ? "稍后读 · 已筛选" : "只看稍后读";
+          savedToggle.title = onlySaved ? "显示所有文章" : "只看稍后读";
         }
       }
 
@@ -210,6 +225,7 @@
         } catch (error) {
           query.value = "";
         }
+        if (query.value && expand && panel) showPanel(true);
         listen(query, "input", function () {
           applyFilters();
           syncQueryURL();
@@ -224,7 +240,6 @@
         var resetButton = event.target.closest("[data-library-reset]");
         if (scopeButton) {
           var requestedScope = scopeButton.getAttribute("data-library-scope");
-          if (["all", "math", "writing"].indexOf(requestedScope) < 0) return;
           scope = requestedScope;
           applyFilters();
         } else if (savedButton) {
@@ -238,7 +253,8 @@
           onlySaved = false;
           applyFilters();
           syncQueryURL();
-          if (query) query.focus({ preventScroll: true });
+          if (query && panel && !panel.hidden) query.focus({ preventScroll: true });
+          else if (expand) expand.focus({ preventScroll: true });
         }
       });
 

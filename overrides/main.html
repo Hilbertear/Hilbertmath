@@ -1,7 +1,15 @@
 {% extends "base.html" %}
 
+{% block hero %}
+  {% if page and page.is_homepage %}
+    {% include "partials/cover.html" %}
+  {% endif %}
+{% endblock %}
+
 {% block content %}
-  {% if page.meta.comments and page.meta.comment_id and (page.meta.date or page.meta.updated) and page.file.src_uri != "guestbook.md" %}
+  {% if page and page.is_homepage %}
+    {{ page.content }}
+  {% elif page.meta.comments and page.meta.comment_id and (page.meta.date or page.meta.updated) and page.file.src_uri != "guestbook.md" %}
     <div class="hm-reading-toolbar" data-reading-toolbar hidden>
       <span class="hm-reading-label">阅读设置</span>
       <div class="hm-reading-group" role="group" aria-label="正文字号">

@@ -7,22 +7,9 @@ hide:
 comments: false
 ---
 
-<div class="hm-editorial-hero" markdown>
+<!-- hm:catalog scope=all -->
 
-<div class="hm-editorial-intro" markdown>
-
-<p class="hm-eyebrow">HILBERTMATH · NOTES & ESSAYS</p>
-
-# 数学笔记与日常写作
-
-从偏微分方程与几何，到阅读、电影和生活。这里收录一些推导、问题，以及尚在继续的思考。
-
-<div class="hm-editorial-links" markdown>
-[开始阅读 ↓](#content)
-[学习资源 ↗](resources.md)
-</div>
-
-</div>
+<aside class="hm-margin" id="phase" aria-label="数学互动" markdown>
 
 <!-- md_in_html requires nested block-opening tags to use at most three leading spaces. -->
 <figure class="hm-math-playground" data-hm-playground aria-labelledby="hm-math-caption" markdown="0">
@@ -49,17 +36,11 @@ comments: false
   <noscript><p class="hm-math-static-note">频率比 2 : 3，相位 45°。启用 JavaScript 后可调节曲线。</p></noscript>
 </figure>
 
+<div class="hm-margin-links" markdown>
+[数学笔记](math.md) · [学习资源](resources.md) · [留言板](guestbook.md)
 </div>
 
-<div class="hm-section-heading" markdown>
-
-## 内容目录 { #content }
-
-按主题寻找，也可以从最近的文字读起。
-
-</div>
-
-<!-- hm:catalog scope=all -->
+</aside>
 
 <div class="hm-colophon" markdown>
 

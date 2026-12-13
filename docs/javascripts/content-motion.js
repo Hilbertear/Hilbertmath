@@ -119,7 +119,7 @@
 
     var libraryControls = document.querySelector("[data-library-controls]");
     var toolbar = document.querySelector("[data-reading-toolbar]");
-    var target = libraryControls && (libraryControls.querySelector(".hm-library-scopes") || libraryControls);
+    var target = libraryControls && (libraryControls.querySelector(".hm-library-options") || libraryControls);
     target = target || toolbar;
     if (target) {
       var toggle = document.createElement("button");

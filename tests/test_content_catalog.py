@@ -52,6 +52,18 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn('data-library-scope="writing"', rendered)
         self.assertNotIn('<script', rendered)
 
+    def test_compact_catalog(self):
+        home = catalog.render_catalog(self.entries, "all", "")
+        self.assertEqual(home.count('id="content"'), 1)
+        self.assertIn('data-library-scope="电影"', home)
+        self.assertIn('data-library-scope="阅读摘记"', home)
+        for scope, url in (("all", ""), ("all", "explore/"), ("math", "math/"), ("writing", "write/")):
+            rendered = catalog.render_catalog(self.entries, scope, url)
+            self.assertNotIn("hm-entry-summary", rendered)
+            self.assertIn("data-library-expand", rendered)
+            self.assertEqual(rendered.count("data-save-id="), rendered.count("data-entry "))
+        self.assertIn("PDF · 12 页", home)
+
     def test_relative_links(self):
         entry = next(item for item in self.entries if item["id"] == "essay-2026-05-19-running-dry")
         self.assertIn('href="writing/essays/running-dry/"', catalog.render_entry(entry, ""))

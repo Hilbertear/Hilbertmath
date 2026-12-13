@@ -22,7 +22,8 @@
 
 body { background: var(--hm-paper); }
 button, input, select { font: inherit; }
-[hidden] { display: none !important; }
+/* Material reuses the hidden desktop sidebar as the mobile navigation drawer. */
+[hidden]:not(.md-sidebar--primary) { display: none !important; }
 
 .md-header, .md-tabs {
   --md-primary-bg-color: var(--hm-ink-strong);
@@ -51,34 +52,6 @@ button, input, select { font: inherit; }
 }
 .hm-eyebrow { color: var(--hm-gold); font-size: 0.62rem; font-weight: 650; letter-spacing: 0.18em; }
 
-.hm-editorial-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 12rem;
-  align-items: center;
-  gap: 3rem;
-  padding: 1.3rem 0 2rem;
-  margin-bottom: 1.8rem;
-  border-bottom: 1px solid var(--hm-line);
-}
-.hm-editorial-intro > .hm-eyebrow { margin: 0 0 1.1rem; }
-.hm-editorial-intro h1 {
-  margin: 0 0 1rem;
-  font-size: clamp(2rem, 3.5vw, 2.8rem);
-  line-height: 1.28;
-  letter-spacing: 0.025em;
-  text-wrap: balance;
-}
-.hm-editorial-intro > p:not(.hm-eyebrow) { max-width: 27rem; color: var(--hm-muted); font-size: 0.83rem; }
-.hm-editorial-links > p { display: flex; flex-wrap: wrap; gap: 1.6rem; margin: 1.5rem 0 0; }
-.hm-editorial-links a { font-size: 0.75rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--hm-ink); }
-.hm-reading-paths { padding-left: 1.5rem; border-left: 1px solid var(--hm-line); }
-.hm-reading-paths > p { margin: 0.8rem 0 0; }
-.hm-reading-paths > p:first-child { margin-top: 0; }
-.hm-reading-paths a { display: block; font-family: var(--hm-serif); font-size: 0.85rem; color: var(--hm-ink-strong); }
-.hm-reading-paths a span { display: block; margin-bottom: 0.2rem; font-family: var(--hm-sans); font-size: 0.6rem; color: var(--hm-muted); }
-.hm-reading-paths > p:last-child { font-size: 0.65rem; color: var(--hm-muted); line-height: 1.8; }
-.hm-section-heading h2 { margin: 0; padding: 0; border: 0; font-size: 1.45rem; scroll-margin-top: 7rem; }
-.hm-section-heading p { margin: 0.4rem 0 1.4rem; color: var(--hm-muted); font-size: 0.75rem; }
 .hm-topic-links { margin: 1.4rem 0 2rem; font-size: 0.76rem; }
 .hm-colophon { border-top: 1px solid var(--hm-line); margin-top: 2.5rem; padding: 1.2rem 0; color: var(--hm-muted); font-size: 0.67rem; }
 
@@ -128,11 +101,7 @@ button, input, select { font: inherit; }
 .hm-entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; color: var(--hm-muted); font-size: 0.62rem; letter-spacing: 0.015em; }
 .hm-entry-title, .md-typeset .hm-entry h3 { margin: 0.35rem 0 0.45rem; font-size: 1.15rem; line-height: 1.65; }
 .hm-entry-title a, .hm-entry h3 a { color: var(--hm-ink-strong); }
-.hm-entry-summary { max-width: 44rem; margin: 0.3rem 0 0.8rem; color: var(--hm-muted); font-size: 0.76rem; line-height: 1.85; }
 .hm-entry-format { color: var(--hm-gold); font-size: 0.63rem; }
-.hm-entry-footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem; }
-.hm-entry-tags { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; color: var(--hm-muted); font-size: 0.6rem; }
-.hm-entry-tags span::before { content: "#"; opacity: 0.5; margin-right: 0.15em; }
 .hm-entry .hm-save { flex-shrink: 0; min-height: 1.9rem; font-size: 0.6rem; }
 .hm-storage-status { font-size: 0.66rem; color: var(--hm-muted); }
 
@@ -197,25 +166,16 @@ html[data-reading-size="large"] [data-reading-body] { font-size: 1.02rem; }
   .md-nav { font-size: 0.65rem; }
 }
 @media (max-width: 60rem) {
-  .hm-editorial-hero { gap: 2rem; grid-template-columns: minmax(0, 1fr) 11rem; }
   .hm-library-filters { gap: 0.6rem; }
 }
 @media (max-width: 44.9844em) {
   .md-content__inner { padding: 0.2rem 1rem 0; }
-  .hm-editorial-hero { grid-template-columns: 1fr; gap: 1.6rem; padding: 1.3rem 0 1.8rem; margin-bottom: 1.8rem; }
-  .hm-editorial-intro > .hm-eyebrow { margin-bottom: 1.1rem; font-size: 0.55rem; }
-  .hm-editorial-intro h1 { font-size: clamp(2rem, 9vw, 3rem); }
-  .hm-reading-paths { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--hm-line); }
-  .hm-reading-paths > p:first-child, .hm-reading-paths > p:last-child { display: none; }
-  .hm-reading-paths > p { margin: 0; }
-  .hm-reading-paths a { font-size: 0.72rem; }
   .hm-library-filters label:has([data-library-query]) { flex-basis: 100%; }
   .hm-library-filters label { flex: 1 1 6rem; }
   .hm-library-filters select { max-width: none; }
   .hm-library button, .hm-reading-toolbar button { min-height: 2.3rem; }
   .hm-entry { padding: 1.2rem 0; }
   .hm-entry-title, .md-typeset .hm-entry h3 { font-size: 1.05rem; }
-  .hm-entry-summary { font-size: 0.74rem; }
   .hm-reading-toolbar { gap: 0.45rem 0.7rem; }
   .hm-reading-group[aria-label="阅读宽度"] { display: none; }
   .hm-reading-toolbar > .hm-save { margin-left: 0; }

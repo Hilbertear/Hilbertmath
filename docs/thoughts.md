@@ -12,10 +12,8 @@ comments: false
 
 <div class="hm-article-list" markdown>
 
-- **2025-03-04** · [导数之间的控制关系](math/reflections/controlling-derivatives.md)<br>
-  由高阶导数的极限谈到泰勒展开、范德蒙行列式与 Poincaré 不等式。
+- **2025-03-04** · [导数之间的控制关系](math/reflections/controlling-derivatives.md)
 
-- **2025-02-08** · [黎曼几何一则：距离函数的拉普拉斯](math/reflections/distance-function-laplacian.md)<br>
-  从一段边界项无法消失的证明出发，说明 Lipschitz 性为何关键。
+- **2025-02-08** · [黎曼几何一则：距离函数的拉普拉斯](math/reflections/distance-function-laplacian.md)
 
 </div>

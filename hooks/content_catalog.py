@@ -185,21 +185,19 @@ def render_entry(entry: dict, page_url: str) -> str:
         file_detail = f'PDF · {entry["pages"]} 页 · 约 {entry["size_mb"]:.2f} MB'
         if entry.get("language"):
             file_detail += f' · {entry["language"]}'
-    tags = "".join(f'<span>{_e(tag)}</span>' for tag in entry["topics"])
     return (
         f'<article class="hm-entry" data-entry data-id="{_e(entry["id"])}" '
-        f'data-scope="{_e(entry["scope"])}" data-year="{_e(entry["year"])}" '
+        f'data-scope="{_e(entry["scope"])}" data-kind="{_e(entry["kind"])}" data-year="{_e(entry["year"])}" '
         f'data-topics="{_e(json.dumps(entry["topics"], ensure_ascii=False))}" '
         f'data-search="{_e(searchable)}">'
+        '<span class="hm-frame" aria-hidden="true"></span><div class="hm-entry-info">'
         f'<div class="hm-entry-meta"><span>{_e(entry["kind"])}</span>{date_html}</div>'
         f'<h3 class="hm-entry-title"><a href="{url}">{title}</a></h3>'
-        f'<p class="hm-entry-summary">{_e(entry["summary"])}</p>'
         + (f'<p class="hm-entry-format">{_e(file_detail)}</p>' if file_detail else '')
-        + '<div class="hm-entry-footer">'
-        f'<div class="hm-entry-tags" aria-label="主题">{tags}</div>'
+        + '</div>'
         f'<button class="hm-save" type="button" data-save-id="{_e(entry["id"])}" '
         f'aria-pressed="false" aria-label="稍后读：{title}" hidden>稍后读</button>'
-        '</div></article>'
+        '</article>'
     )
 
 
@@ -210,26 +208,37 @@ def render_catalog(entries: list[dict], scope: str, page_url: str) -> str:
     year_options = "".join(f'<option value="{_e(year)}">{_e(year)} 年</option>' for year in years)
     topic_options = "".join(f'<option value="{_e(topic)}">{_e(topic)}</option>' for topic in topics)
     scopes = ""
+    home = page_url == ""
     if scope == "all":
+        groups = (("all", "全部"), ("math", "数学"), ("writing", "写作"))
+        if home:
+            groups = (("all", "全部"), ("math", "数学"), ("随笔", "随笔"), ("阅读摘记", "阅读"), ("电影", "电影"))
         scopes = '<div class="hm-library-scopes" role="group" aria-label="内容分区">' + "".join(
             f'<button type="button" data-library-scope="{value}" aria-pressed="{str(value == scope).lower()}">{label}</button>'
-            for value, label in (("all", "全部"), ("math", "数学"), ("writing", "写作"))
+            for value, label in groups
         ) + '</div>'
+    heading = '<h2 id="content">文章</h2>' if home else ''
     return (
         f'<section class="hm-library" data-library data-library-default-scope="{scope}" aria-label="内容目录">'
+        + heading +
         '<div class="hm-library-controls" data-library-controls hidden>'
-        + scopes +
-        '<div class="hm-library-filters">'
+        '<div class="hm-library-bar">' + scopes +
+        '<button type="button" data-library-saved aria-pressed="false" title="只看稍后读" aria-label="只看稍后读">稍后读</button>'
+        '<button type="button" data-library-expand aria-expanded="false">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/>'
+        '<circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>筛选</button>'
+        '</div>'
+        '<div class="hm-library-panel" hidden><div class="hm-library-filters">'
         '<label class="hm-library-search"><span>搜索内容</span>'
         '<input type="search" data-library-query placeholder="标题、摘要或主题" autocomplete="off"></label>'
         '<label><span>年份</span><select data-library-year><option value="">全部年份</option>'
         + year_options + '</select></label>'
         '<label><span>主题</span><select data-library-topic><option value="">全部主题</option>'
         + topic_options + '</select></label>'
-        '<button class="hm-save" type="button" data-library-saved aria-pressed="false">稍后读</button>'
+        '<button type="button" data-library-reset>重置</button>'
         '</div>'
-        '<p class="hm-library-local-note">稍后读仅保存在本浏览器，无需登录，不会上传。</p>'
-        '</div>'
+        '<div class="hm-library-options"><p class="hm-library-local-note">稍后读仅保存在本浏览器。</p></div>'
+        '</div></div>'
         f'<p class="hm-library-status" data-library-count role="status" aria-live="polite">共 {len(entries)} 项内容</p>'
         '<p class="hm-library-status" data-library-status role="status" aria-live="polite"></p>'
         '<div class="hm-library-results" data-library-results>'

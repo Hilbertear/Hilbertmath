@@ -1,9 +1,4 @@
 /* A small mathematical instrument, secondary to the writing. */
-.hm-editorial-hero {
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, .9fr);
-  gap: 2rem;
-  align-items: center;
-}
 .md-typeset .hm-math-playground {
   margin: 0;
   min-width: 0;
@@ -64,7 +59,6 @@
 .hm-math-static-note { font-size: .6rem; color: var(--hm-muted); }
 .hm-math-playground :is(button, input):focus-visible { outline: 2px solid var(--hm-gold); outline-offset: 2px; }
 @media (max-width: 44.9844em) {
-  .hm-editorial-hero { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
   .md-typeset .hm-math-playground { width: 100%; max-width: 24rem; margin-inline: auto; }
   .hm-math-curve { height: 124px; }
 }

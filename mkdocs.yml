@@ -11,8 +11,9 @@ theme:
   name: material
   custom_dir: overrides
   font: false
+  favicon: assets/cinema/orbit.svg
   icon:
-    logo: material/math-integral
+    repo: fontawesome/brands/github
   palette:
     - scheme: default #日间模式
       primary: indigo
@@ -100,6 +101,7 @@ extra_css:
   - stylesheets/content-motion.css
   - stylesheets/math-playground.css
   - stylesheets/reading-delight.css
+  - stylesheets/cinema.css
 
 extra_javascript:
   - javascripts/config.js
@@ -108,6 +110,7 @@ extra_javascript:
   - javascripts/content-motion.js
   - javascripts/math-playground.js
   - javascripts/reading-delight.js
+  - javascripts/cinema.js
 
 extra:
   giscus:

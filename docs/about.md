@@ -1,7 +1,7 @@
 ---
 title: "简短介绍"
 description: "希尔伯特的眼泪的简短学习经历与学术交流记录。"
-updated: "2026-12-16"
+updated: "2026-12-20"
 hide:
   - toc
 comments: false
@@ -13,6 +13,7 @@ comments: false
 
 ## 预印本
 
+- [Logarithmic Convergence at the Vertex of a Scalar-Flat Kähler Cone](https://github.com/Hilbertear/scalar-flat-cone-counterexample) · [v1 · AI 初稿](https://github.com/Hilbertear/scalar-flat-cone-counterexample/releases/tag/v1) · [PDF](https://github.com/Hilbertear/scalar-flat-cone-counterexample/releases/download/v1/scalar_flat_cone_counterexample.pdf) · 2026.12
 - [A Counterexample to Chen’s Gradient Conjecture for the Complex Monge–Ampère Equation](https://github.com/Hilbertear/chen-gradient-counterexample) · [v1 · AI 初稿](https://github.com/Hilbertear/chen-gradient-counterexample/releases/tag/v1) · [PDF](https://github.com/Hilbertear/chen-gradient-counterexample/releases/download/v1/chen_gradient_counterexample.pdf) · 2026.12
 - [Branched Covers and Fiberwise Degeneration along Weak Kähler Geodesics](https://arxiv.org/abs/2611.07451) · arXiv:2611.07451 · 2026.11
 

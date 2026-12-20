@@ -1,6 +1,6 @@
 ---
 title: "数学资源"
-updated: "2025-12-06"
+updated: "2026-12-21"
 description: "数学修课指南、教材选择、精彩文章、计算机自学与个人主页。"
 comments: false
 ---
@@ -28,7 +28,8 @@ comments: false
 
 ## 其他个人主页
 
-- [石亚龙](http://maths.nju.edu.cn/~yshi/)　南京大学数学系
+- [石亚龙](http://maths.nju.edu.cn/~yshi/)　南京大学数学系<br>
+  石老师的《从微积分到上同调》的课程讲得特别清楚，适合第一次学上同调的同学听；石老师多复变的讲义写得也十分平易近人，在BICMR讲了好几次，网上也有视频录播课，强推这两个讲义和课程！
 - [袁域](https://sites.math.washington.edu/~yuan/)　华盛顿大学数学系
 - [刘思齐](http://blog.siqiliu.com/cn/note/)　课程、笔记与文章
 - [李思](https://sili-math.github.io/)

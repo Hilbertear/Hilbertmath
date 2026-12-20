@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 from html import escape
+from html.parser import HTMLParser
 import json
 import re
 
@@ -157,9 +158,84 @@ def build_catalog(files) -> list[dict]:
     return sorted(entries, key=lambda entry: entry["date"] or entry["year"], reverse=True)
 
 
+_new_papers = []
+_sections = {
+    "writing/essays/": ("写作", "随笔", "write3.md"),
+    "writing/reading/": ("写作", "阅读摘记", "write2.md"),
+    "math/reflections/": ("数学", "数学随想", "thoughts.md"),
+    "papers/": ("论文", None, "papers/index.md"),
+}
+
+
+def _studio_entries(files, config):
+    """Register new pages in the existing navigation, without editing mkdocs.yml."""
+    import copy
+
+    global _new_papers
+    nav = copy.deepcopy(config.nav)
+    _new_papers = []
+    for prefix, (section, group, _) in _sections.items():
+        children = next(item[section] for item in nav if section in item)
+        if group:
+            children = next(item[group] for item in children if group in item)
+        pages = []
+        for file in files:
+            if not file.src_uri.startswith(prefix + "post-") or not file.src_uri.endswith(".md"):
+                continue
+            _, meta = get_data(file.content_string)
+            pages.append((str(meta["date"]), file.src_uri, file.url, meta))
+        # A live rebuild may call on_files more than once.
+        children[:] = [child for child in children if not (
+            isinstance(child, dict) and any(str(v).startswith(prefix + "post-") for v in child.values())
+        )]
+        pages.sort(reverse=True)
+        children[1:1] = [{str(m["title"]): src} for _, src, _, m in pages]
+        if section == "论文":
+            _new_papers = pages
+    config.nav = nav
+
+
+def _render_papers(page_url):
+    parts = []
+    for day, _, url, meta in _new_papers:
+        target = _e(get_relative_url(url, page_url))
+        links = []
+        if meta.get("source_url"):
+            links.append(f'<a href="{_e(meta["source_url"])}">原文 ↗</a>')
+        if meta.get("pdf_path"):
+            pdf = _e(get_relative_url(meta["pdf_path"], page_url))
+            links.append(f'<a href="{pdf}">论文 PDF →</a>')
+        parts.append(
+            '<section class="hm-paper-entry">'
+            f'<p class="paper-kicker">{_e(day)}　·　{_e(meta["version"])}</p>'
+            f'<h2><a href="{target}">{_e(meta["title"])} →</a></h2>'
+            f'<p class="paper-links">{" ".join(links)}</p></section>'
+        )
+    return "\n\n".join(parts)
+
+
+def _render_index(group, page_url):
+    rows = ['<div class="hm-article-list">']
+    year = None
+    for entry in _catalog:
+        if entry["kind"] != group:
+            continue
+        if year != entry["year"]:
+            if year is not None:
+                rows.append("</ul>")
+            year = entry["year"]
+            rows.append(f'<h2>{_e(year)}</h2><ul>')
+        url = _e(get_relative_url(entry["url"], page_url))
+        rows.append(f'<li><strong>{_e(entry["date"])}</strong> · <a href="{url}">{_e(entry["title"])}</a></li>')
+    if year is not None:
+        rows.append("</ul>")
+    return "\n".join(rows + ["</div>"])
+
+
 def on_files(files, *, config):
     global _catalog
     _catalog = build_catalog(files)
+    _studio_entries(files, config)
     return files
 
 
@@ -254,10 +330,15 @@ def render_catalog(entries: list[dict], scope: str, page_url: str) -> str:
 def render_front(entries: list[dict], page_url: str) -> str:
     """Keep the front page short, leaving filters and bookmarks in the full lists."""
     by_id = {entry["id"]: entry for entry in entries}
-    writing = [e for e in entries if e["scope"] == "writing"][:5]
+    writing = [e for e in entries if e["scope"] == "writing"]
+    featured = by_id.get("essay-2026-02-03-seeing-the-world-through-film")
+    if featured and writing[0] != featured:
+        writing.remove(featured)
+        writing.insert(1, featured)
+    writing = writing[:5]
     maths = [e for e in entries if e["kind"] == "数学随想"][:2]
     maths.extend(by_id[key] for key in (
-        "pdf-elliptic-pde-lax-milgram", "pdf-bochner-technique", "pdf-harmonic-polynomials"
+        "pdf-bochner-technique", "pdf-elliptic-pde-lax-milgram", "pdf-harmonic-polynomials"
     ) if key in by_id)
 
     def row(entry):
@@ -273,9 +354,13 @@ def render_front(entries: list[dict], page_url: str) -> str:
         return f'<li><a href="{url}"><span>{_e(entry["title"])}</span>{info}</a></li>'
 
     def column(name, url, rows):
+        more = f'<a href="{_e(get_relative_url(url, page_url))}">全部{name}　→</a>'
+        if name == "数学":
+            paper_url = _e(get_relative_url("papers/", page_url))
+            more = f'<span class="hm-front-links"><a class="hm-front-papers" href="{paper_url}">论文介绍</a>{more}</span>'
         return (
             f'<section><div class="hm-front-heading"><h2>{name}</h2>'
-            f'<a href="{_e(get_relative_url(url, page_url))}">全部{name}　→</a></div>'
+            f'{more}</div>'
             '<ul>' + "".join(row(e) for e in rows) + '</ul></section>'
         )
 
@@ -288,6 +373,36 @@ def render_front(entries: list[dict], page_url: str) -> str:
 
 
 def on_page_markdown(markdown, *, page, config, files):
+    if page.url == "papers/":
+        markdown = markdown.replace("<!-- hm:submitted-papers -->", _render_papers(page.url))
+    for _, group, index in _sections.values():
+        if group and page.url == index[:-3] + "/":
+            markdown = markdown.replace("<!-- hm:section -->", _render_index(group, page.url))
     if "<!-- hm:front -->" in markdown:
         return markdown.replace("<!-- hm:front -->", render_front(_catalog, page.url))
     return _marker.sub(lambda match: render_catalog(_catalog, match.group(1), page.url), markdown)
+
+
+class _PostCheck(HTMLParser):
+    """Keep active HTML out of imported manuscripts; check the final Markdown output."""
+    allowed = set("h1 h2 h3 h4 h5 h6 p span div time strong em b i small s del sub sup br hr "
+                  "ol ul li a img pre code blockquote table thead tbody tr th td dl dt dd "
+                  "figure figcaption details summary abbr kbd mark ins".split())
+    attrs = set("class id href src alt title datetime start lang width height align open".split())
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in self.allowed or any(key not in self.attrs for key, _ in attrs):
+            raise PluginError("文章含不支持的 HTML 标签或属性，请使用普通 Markdown。")
+        for key, value in attrs:
+            if key in ("href", "src"):
+                addr = re.sub(r"[\x00-\x20]+", "", value or "").lower()
+                if re.match(r"^[^/#?]*:", addr) and not addr.startswith(("https://", "http://", "mailto:")):
+                    raise PluginError("文内链接须使用网页地址、邮箱或站内路径。")
+
+
+def on_page_content(html, *, page, config, files):
+    if any(page.file.src_uri.startswith(p + "post-") for p in _sections):
+        check = _PostCheck()
+        check.feed(html)
+        check.close()
+    return html

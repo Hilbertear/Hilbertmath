@@ -10,10 +10,4 @@ comments: false
 
 有些问题是上课听来的，有些是从书上、网上看来的。
 
-<div class="hm-article-list" markdown>
-
-- **2025-03-04** · [导数之间的控制关系](math/reflections/controlling-derivatives.md)
-
-- **2025-02-08** · [黎曼几何一则：距离函数的拉普拉斯](math/reflections/distance-function-laplacian.md)
-
-</div>
+<!-- hm:section -->

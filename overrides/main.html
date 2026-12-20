@@ -9,10 +9,11 @@
 {% block content %}
   {% if page and page.is_homepage %}
     {{ page.content }}
-  {% elif page.meta.comments and page.meta.comment_id and (page.meta.date or page.meta.updated) and page.file.src_uri != "guestbook.md" %}
+  {% elif page.meta.comment_id and (page.meta.date or page.meta.updated) and page.file.src_uri != "guestbook.md" %}
     {% set prose = page.file.src_uri.startswith("writing/") or page.file.src_uri == "movie.md" %}
     <div class="hm-article-nav">
-      <a href="{{ ('write/' if prose else 'math/') | url }}">←　{{ '写作' if prose else '数学' }}</a>
+      {% set paper = page.file.src_uri.startswith("papers/") %}
+      <a href="{{ ('papers/' if paper else 'write/' if prose else 'math/') | url }}">←　{{ '论文' if paper else '写作' if prose else '数学' }}</a>
       <details class="hm-preferences">
         <summary>阅读设置　Aa</summary>
         <div class="hm-reading-toolbar" data-reading-toolbar hidden>
@@ -25,7 +26,7 @@
             <button type="button" data-reading-width="normal" aria-pressed="true">标准</button>
             <button type="button" data-reading-width="wide" aria-pressed="false">宽屏</button>
           </div>
-          <button class="hm-save" type="button" data-save-id="{{ page.meta.comment_id | e }}" aria-pressed="false" aria-label="稍后读：{{ page.title | e }}" hidden>稍后读</button>
+          {% if not paper %}<button class="hm-save" type="button" data-save-id="{{ page.meta.comment_id | e }}" aria-pressed="false" aria-label="稍后读：{{ page.title | e }}" hidden>稍后读</button>{% endif %}
           <a href="{{ 'explore/' | url }}">全部文章</a>
           <span class="hm-reading-status" data-reading-status role="status" aria-live="polite"></span>
         </div>
@@ -36,7 +37,12 @@
       {{ page.content }}
       {% include "partials/tags.html" %}
     </div>
-    {% include "partials/comments.html" %}
+    {% if page.meta.comments %}
+      <details class="hm-discussion">
+        <summary>评论</summary>
+        {% include "partials/comments.html" %}
+      </details>
+    {% endif %}
   {% else %}
     {{ super() }}
   {% endif %}

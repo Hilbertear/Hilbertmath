@@ -171,7 +171,16 @@
     root.addEventListener("hm:giscus-ready", handleReadyEvent);
     root.addEventListener("hm:giscus-error", handleErrorEvent);
 
-    if ("IntersectionObserver" in window) {
+    var fold = root.closest(".hm-discussion");
+    function openDiscussion() {
+      if (location.hash === "#__comments" || location.hash.startsWith("#discussion")) fold.open = true;
+      if (fold.open) loadComments(false);
+    }
+    if (fold) {
+      fold.addEventListener("toggle", openDiscussion);
+      window.addEventListener("hashchange", openDiscussion);
+      openDiscussion();
+    } else if ("IntersectionObserver" in window) {
       observer = new IntersectionObserver(
         function (entries) {
           if (entries.some(function (entry) { return entry.isIntersecting; })) {
@@ -188,6 +197,10 @@
     return function () {
       if (observer) observer.disconnect();
       clearWatchers();
+      if (fold) {
+        fold.removeEventListener("toggle", openDiscussion);
+        window.removeEventListener("hashchange", openDiscussion);
+      }
       if (loadButton) loadButton.removeEventListener("click", handleLoadClick);
       if (retryButton) retryButton.removeEventListener("click", handleRetryClick);
       root.removeEventListener("hm:giscus-ready", handleReadyEvent);

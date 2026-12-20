@@ -12,6 +12,8 @@ comment_id: "writing-movie-notes-v1"
 
 电影是视听艺术，人生也是视听艺术。了解电影的运作机制，或许对我们理解生活有所帮助。
 
+[用电影眼看世界](writing/essays/seeing-the-world-through-film.md)　·　2026 年 2 月 3 日
+
 ## 苹果箱 AppleBoxFilm
 
 [苹果箱 AppleBoxFilm](https://space.bilibili.com/23621427) 是一个专业且有趣的 UP 主。他的电影评析像是文学创作，一看就是学艺术的。

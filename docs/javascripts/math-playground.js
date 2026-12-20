@@ -122,7 +122,9 @@
   function select(value) {
     amount = value;
     slider.value = String(Math.round(value));
-    const name = value === 0 ? "悬链面" : value === 100 ? "螺旋面" : "等距变形 " + Math.round(value) + "%";
+    const name = value === 0 ? "悬链面，红线为圆"
+      : value === 100 ? "螺旋面，红线为直线段"
+      : "等距变形 " + Math.round(value) + "%，红线为螺旋线";
     slider.setAttribute("aria-valuetext", name);
     buttons.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.surface) === value)));
     schedule();

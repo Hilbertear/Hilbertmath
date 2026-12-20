@@ -118,3 +118,10 @@
     animation: none;
   }
 }
+
+.md-typeset .hm-afterword { border-top: 1px solid var(--hm-line); margin: 3em 0 0; padding: 1.2em 0 0; font: 15px/1.8 var(--hm-serif); }
+.md-typeset .hm-discussion { margin: 2em 0; border-block: 1px solid var(--hm-line); }
+.md-typeset .hm-discussion > summary { font: 16px/1.6 var(--hm-serif); color: var(--hm-ink-strong); cursor: pointer; padding: 14px 0; }
+.hm-discussion > summary:hover, .hm-discussion > summary:focus-visible { color: var(--hm-gold); }
+.hm-discussion .hm-comments { border: 0; padding-top: 0; margin-top: 0; }
+.hm-discussion .hm-comments > h2 { display: none; }

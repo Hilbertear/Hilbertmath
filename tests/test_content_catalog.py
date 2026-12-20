@@ -56,7 +56,9 @@ class CatalogTests(unittest.TestCase):
         html = catalog.render_front(self.entries, "")
         self.assertEqual(html.count("<section>"), 2)
         self.assertEqual(html.count("<li>"), 10)
-        for path in ("writing/essays/running-dry/", "Geometry/midterm.pdf", "math/", "write/"):
+        latest = next(e for e in self.entries if e["scope"] == "writing")
+        for path in (latest["url"], "writing/essays/seeing-the-world-through-film/",
+                     "Geometry/midterm.pdf", "math/", "write/", "papers/"):
             self.assertIn(f'href="{path}"', html)
         self.assertNotIn("hm-frame", catalog.render_entry(self.entries[0], ""))
 

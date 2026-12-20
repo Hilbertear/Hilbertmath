@@ -4,11 +4,20 @@
     <cite>随想录：普遍性青年存在主义危机</cite>
   </a>
   <figure class="hm-minimal" data-minimal hidden>
-    <canvas width="860" height="510" tabindex="0" aria-label="极小曲面。拖动旋转，方向键调整视角，Home 复位。">悬链面与螺旋面的等距变形</canvas>
+    <canvas width="860" height="510" tabindex="0" aria-label="极小曲面。红线随滑块从圆变成直线段。拖动或用方向键旋转，双击或按 Home 复位。">悬链面与螺旋面的等距变形</canvas>
     <figcaption>
-      <button type="button" data-surface="0">悬链面</button>
-      <input type="range" min="0" max="100" step="1" value="100" aria-label="从悬链面到螺旋面的等距变形">
-      <button type="button" data-surface="100">螺旋面</button>
+      <div class="hm-surface-controls">
+        <button type="button" data-surface="0">悬链面</button>
+        <input type="range" min="0" max="100" step="1" value="100" aria-label="从悬链面到螺旋面的等距变形">
+        <button type="button" data-surface="100">螺旋面</button>
+      </div>
+      <details class="hm-waist">
+        <summary>红线的长度变了吗？</summary>
+        <p>始终是 2π。把滑块从右往左推，直线段绕成一条螺旋线，最后首尾相接，恰好是一个圆。</p>
+        <p>取 −π ≤ <i>u</i> ≤ π。滑块从左到右，角度 <i>α</i> 从 0 变到 π/2。红线的参数方程为</p>
+        <p class="hm-waist-equation"><i>γ</i>(<i>u</i>) = (cos <i>α</i> cos <i>u</i>, cos <i>α</i> sin <i>u</i>, <i>u</i> sin <i>α</i>).</p>
+        <p>对 <i>u</i> 求导，|<i>γ</i>′(<i>u</i>)|² = cos² <i>α</i> + sin² <i>α</i> = 1。弧长正好等于参数区间的长度。</p>
+      </details>
     </figcaption>
   </figure>
 </section>

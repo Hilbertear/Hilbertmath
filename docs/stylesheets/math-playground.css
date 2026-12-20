@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: 52% 48%;
   align-items: center;
-  padding: 25px 0 28px;
+  padding: 19px 0 16px;
   min-height: 265px;
 }
 .hm-quote { color: var(--hm-ink-strong); font-family: var(--hm-serif); }
@@ -39,7 +39,7 @@
 }
 .hm-minimal canvas:active { cursor: grabbing; }
 .hm-opening :focus-visible { outline: 2px solid var(--hm-gold); outline-offset: 3px; }
-.hm-minimal figcaption {
+.hm-surface-controls {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -48,13 +48,27 @@
   color: var(--hm-muted);
   letter-spacing: .04em;
 }
-.hm-minimal button { padding: 7px 0; cursor: pointer; color: inherit; }
+.hm-minimal button { min-width: 46px; min-height: 44px; padding: 7px 0; cursor: pointer; color: inherit; }
 .hm-minimal button:is(:hover,[aria-pressed="true"]) { color: var(--hm-ink-strong); }
-.hm-minimal input { appearance: none; width: 115px; height: 35px; background: none; margin: 0; cursor: ew-resize; }
+.hm-minimal input { appearance: none; width: min(134px, 45%); height: 44px; background: none; margin: 0; cursor: ew-resize; }
 .hm-minimal input::-webkit-slider-runnable-track { background: var(--hm-line); height: 2px; }
 .hm-minimal input::-moz-range-track { background: var(--hm-line); height: 2px; }
-.hm-minimal input::-webkit-slider-thumb { appearance: none; background: var(--hm-gold); width: 10px; height: 10px; margin-top: -4px; border-radius: 50%; }
-.hm-minimal input::-moz-range-thumb { background: var(--hm-gold); width: 10px; height: 10px; border: 0; border-radius: 50%; }
+.hm-minimal input::-webkit-slider-thumb { appearance: none; background: var(--hm-gold); width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; }
+.hm-minimal input::-moz-range-thumb { background: var(--hm-gold); width: 14px; height: 14px; border: 0; border-radius: 50%; }
+.hm-waist { color: var(--hm-ink-strong); font: 15px/1.85 Georgia, var(--hm-serif); }
+.hm-waist summary {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 6px;
+  cursor: pointer;
+  color: var(--hm-muted);
+  font: 13px/1.5 var(--hm-serif);
+  letter-spacing: .045em;
+}
+.hm-waist summary::marker { color: var(--hm-gold); font-size: .8em; }
+.hm-waist[open] summary, .hm-waist summary:hover { color: var(--hm-gold); }
+.hm-waist p { margin: .6em 0; }
+.hm-waist-equation { text-align: center; text-wrap: balance; }
 .hm-opening:has([hidden]) { grid-template-columns: 1fr; }
 .md-main__inner:has(.hm-front) { margin: 0 auto; width: var(--hm-width); }
 .md-content__inner:has(.hm-front) { padding: 0; margin: 0; max-width: none; }
@@ -73,6 +87,11 @@
   gap: 12px;
 }
 .hm-front-heading { padding: 19px 0 13px; }
+.hm-front-links { display: flex; gap: 21px; align-items: baseline; }
+.hm-front-heading .hm-front-papers { display: none; color: var(--hm-gold); }
+.hm-front-heading a { position: relative; }
+.hm-front-heading a::after { content: ""; position: absolute; inset: -10px -6px; }
+.hm-front li a span { overflow-wrap: anywhere; }
 .md-typeset .hm-front h2 { border: 0; font-size: 24px; margin: 0; padding: 0; letter-spacing: .12em; }
 .hm-front-heading a, .hm-front small, .hm-below a { font: 13px/1.75 var(--hm-sans); color: var(--hm-muted); }
 .md-typeset .hm-front ul, .md-typeset .hm-front ul li { list-style: none; margin: 0; padding: 0; }
@@ -149,17 +168,21 @@ html[data-reading-focus="true"] .hm-reading-body .md-tags { display: none; }
 }
 @media (max-width: 46em) {
   .hm-front, .hm-opening { grid-template-columns: 1fr; }
-  .hm-opening { gap: 8px; padding: 33px 0 21px; min-height: 0; }
+  .hm-opening { gap: 8px; padding: 25px 0 12px; min-height: 0; }
   .hm-quote h1 { font-size: clamp(18px, 6.05vw, 28px); letter-spacing: .034em; }
   .hm-quote cite { margin-top: 10px; font-size: 12px; }
   .hm-quote cite::before { width: 20px; }
   .hm-minimal { max-width: 338px; }
-  .hm-minimal figcaption { font-size: 12px; }
-  .hm-front { row-gap: 28px; }
+  .hm-surface-controls { font-size: 12px; }
+  .hm-front { row-gap: 20px; }
+  .hm-front li:nth-child(n+3), .hm-below a:first-child { display: none; }
+  .hm-front-heading .hm-front-papers { display: inline; }
+  .hm-below p { font-size: 0; }
+  .hm-below a { display: inline-block; padding: 8px 0; margin-right: 18px; }
   .hm-front-heading { padding: 14px 0 10px; }
   .md-typeset .hm-front h2 { font-size: 21px; }
   .hm-front li a { padding: 12px 0; font-size: 16px; }
-  .hm-front small { font-size: 11px; }
+  .hm-waist-equation { font-size: 14px; }
   .hm-below { margin-top: 19px; }
   .hm-article-nav { margin-bottom: 12px; }
   .hm-reading-body h1 { font-size: 1.8em; }

@@ -22,11 +22,8 @@
     const $ = (key) => parts.get(key);
     const { sin, cos, sqrt, exp, abs, PI, min, max } = Math,
       TAU = 2 * PI;
-    const requested = Number(new URLSearchParams(location.search).get("t"));
-    let tick = max(25, min(75, Math.round(requested || 50)));
-    let t = tick / 100,
-      follow = false,
-      inf = false;
+    const stops = root.querySelectorAll("[data-time]");
+    let tick, t, follow, inf, copyTimer;
     const init = { earth: -0.97, leaf: 0.53, bowl: 0.58 };
     let angle = { ...init },
       tilt = -0.32;
@@ -508,6 +505,10 @@
       t = tick / 100;
       $("value").textContent = "t = " + t.toFixed(2);
       $("time").value = tick;
+      $("stops").hidden = follow;
+      stops.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.time) === tick)));
+      $("url").hidden = true;
+      $("copy").textContent = "复制链接";
       $("time").setAttribute("aria-valuetext", "t = " + t.toFixed(2));
       $("point").textContent = inf ? "看 0 处" : "看 ∞ 处";
       $("chooseLeaf").setAttribute("aria-pressed", String(follow));
@@ -559,27 +560,63 @@
     const controller = new AbortController();
     const listen = (target, event, handler) =>
       target.addEventListener(event, handler, { signal: controller.signal });
+    // Use integer hundredths for backwards compatibility with existing ?t=36 links.
+    function restore() {
+      const query = new URLSearchParams(location.search);
+      inf = query.get("point") === "inf";
+      follow = query.get("leaf") === "follow";
+      tilt = inf ? 0.32 : -0.32;
+      setTime(Number(query.get("t")) || 50);
+    }
+    function syncURL() {
+      const url = new URL(location.href);
+      url.searchParams.set("t", tick);
+      url.searchParams.set("point", inf ? "inf" : "0");
+      url.searchParams.set("leaf", follow ? "follow" : "fixed");
+      if (url.href !== location.href) history.replaceState(history.state, "", url.href);
+      return url.href;
+    }
+    listen($("copy"), "click", async () => {
+      const url = syncURL();
+      clearTimeout(copyTimer);
+      try {
+        await navigator.clipboard.writeText(url);
+        if (location.href !== url) return;
+        $("copy").textContent = "已复制";
+        copyTimer = setTimeout(() => { $("copy").textContent = "复制链接"; }, 2100);
+      } catch {
+        $("copy").textContent = "手动复制";
+        $("url").value = url;
+        $("url").hidden = false;
+        $("url").select();
+      }
+    });
     listen($("time"), "input", (event) => setTime(event.target.valueAsNumber));
-    root
-      .querySelectorAll("[data-time]")
-      .forEach((b) => listen(b, "click", () => setTime(Number(b.dataset.time))));
+    listen($("time"), "change", syncURL);
+    stops.forEach((b) => listen(b, "click", () => {
+      setTime(Number(b.dataset.time));
+      syncURL();
+    }));
     listen($("reset"), "click", () => {
       follow = false;
       inf = false;
       tilt = -0.32;
       angle = { ...init };
       setTime(50);
+      syncURL();
     });
     listen($("point"), "click", () => {
       inf = !inf;
       tilt = inf ? 0.32 : -0.32;
       refreshLegend();
       redraw("earth");
+      syncURL();
     });
     listen($("chooseLeaf"), "click", () => {
       follow = !follow;
       refreshLegend();
       redraw("leaf");
+      syncURL();
     });
 
     for (const id of Object.keys(init)) {
@@ -619,8 +656,22 @@
     root.querySelector(".paper-controls").hidden = false;
     root.querySelector(".paper-status").hidden = false;
     root.dataset.ready = "";
-    refreshLegend();
+    restore();
     palette();
+    listen(window, "popstate", restore);
+    // Open the derivation before navigating to a cited formula inside it.
+    const derivation = root.querySelector(".paper-derivation");
+    const reveal = () => {
+      if (location.hash === "#model-domain" || location.hash === "#fibre-formula") {
+        derivation.open = true;
+        document.getElementById(location.hash.slice(1)).scrollIntoView();
+      }
+    };
+    listen(window, "hashchange", reveal);
+    root.querySelectorAll('a[href="#model-domain"], a[href="#fibre-formula"]').forEach(link => {
+      listen(link, "click", () => { derivation.open = true; });
+    });
+    reveal();
     const schemes = new MutationObserver(palette);
     schemes.observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
     schemes.observe(document.documentElement, {
@@ -632,6 +683,7 @@
     listen(window, "resize", () => redraw());
     listen(window, "pageshow", palette);
     return () => {
+      clearTimeout(copyTimer);
       controller.abort();
       schemes.disconnect();
       sizes?.disconnect();

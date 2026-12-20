@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>写作室 · Hilbertmath</title>
+<style>
+:root {
+  --paper:#f8f7f1; --white:#fffef9; --ink:#192e26; --green:#254938;
+  --muted:#59675d; --line:#213b2b33; --red:#a4402a;
+  --song:Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { background:var(--paper); color:var(--ink); margin:0; font:14px/1.7 "Microsoft YaHei",sans-serif }
+a,button { color:var(--green); text-underline-offset:4px }
+button,select,input[type=checkbox],summary { cursor:pointer }
+button,select,input,textarea { font:inherit; border-radius:0; color:inherit; background:transparent }
+button { min-height:40px; padding:4px 10px; border:0 }
+button:enabled:hover,a:hover,summary:hover { color:var(--red) }
+button:disabled { opacity:.55; cursor:default }
+input,textarea,select { min-width:0; padding:5px; border:none; border-bottom:1px solid var(--line) }
+input,select { height:38px }
+:focus-visible { outline:2px solid var(--red); outline-offset:2px }
+input:not([type=checkbox]):focus,textarea:focus { border-color:var(--green); outline:none }
+.primary { color:var(--white); background:var(--green); padding:6px 22px; letter-spacing:.07em }
+.primary:enabled:hover { color:white; background:var(--ink) }
+header,.line,.actions,.left { display:flex; align-items:center; gap:12px }
+header,.line { justify-content:space-between }
+header { position:sticky; top:0; z-index:3; padding:12px 5vw; border-bottom:1px solid var(--line); background:var(--paper) }
+h1,h2,p { margin:0 }
+h1 { font:19px/1.4 var(--song); white-space:nowrap }
+h1 span { font:14px var(--song); padding-left:13px; margin-left:13px; border-left:1px solid var(--line) }
+small,.muted,#status,aside a,summary,.note { font-size:13px; color:var(--muted) }
+main { display:grid; grid-template-columns:225px minmax(0,1fr); gap:clamp(40px,6vw,110px);
+  width:min(90vw,1150px); margin:34px auto 50px }
+aside { min-width:0 }
+aside .line { border-bottom:1px solid var(--ink); padding-bottom:8px }
+aside h2,dialog h2 { font:20px/1.6 var(--song); letter-spacing:.06em }
+#newDraft { color:var(--red); padding-right:2px }
+#drafts { max-height:calc(100vh - 225px); overflow:auto; margin-bottom:20px }
+#drafts button { display:block; width:100%; border-bottom:1px solid var(--line); text-align:left;
+  padding:13px 10px 14px; font:16px/1.65 var(--song); overflow-wrap:anywhere }
+#drafts small { display:block; font-family:"Microsoft YaHei",sans-serif; font-size:12px; margin-top:3px }
+#drafts button[aria-current=true] { background:#2854410d; box-shadow:inset 2px 0 var(--red) }
+#drafts button:focus-visible { outline-offset:-2px }
+#drafts p { margin:20px 0 }
+#notice { color:var(--red); margin-bottom:12px; overflow-wrap:anywhere; white-space:pre-wrap }
+#notice.good { color:var(--green) }
+#result { margin-bottom:14px }
+#result a { margin-left:12px }
+section { min-width:0 }
+.tools { border-bottom:1px solid var(--line); margin-bottom:14px; padding-bottom:7px }
+.tools .left { gap:16px }
+.tools button { padding:4px 0; color:var(--muted) }
+.tools button[aria-pressed=true] { color:var(--red); box-shadow:0 1px var(--red) }
+#details { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin:16px 0 }
+#details label,.fields label { display:flex; gap:8px; color:var(--muted); align-items:center; font-size:13px; min-width:0 }
+#details input,#details select,.fields input,.fields select { font-size:14px; color:var(--ink) }
+#details input[type=checkbox] { accent-color:var(--green); width:16px; height:16px; margin:0 }
+#title { font:500 clamp(24px,3vw,34px)/1.6 var(--song); width:100%; padding:9px 0 13px; height:auto; letter-spacing:.025em }
+#body { width:100%; height:max(350px,47vh); padding:18px 0; resize:vertical; display:block;
+  font:18px/2 var(--song); letter-spacing:.024em; caret-color:var(--red) }
+#body::placeholder,#title::placeholder,input::placeholder { color:#7a8078 }
+.fields { display:flex; flex-wrap:wrap; align-items:center; gap:9px 16px; margin:8px 0 0 }
+.fields label.wide { flex:auto; min-width:min(100%,240px) }
+.fields label.wide input { flex:1 }
+#paper { padding:5px 0 15px; border-bottom:1px solid var(--line) }
+#paper button { text-decoration:underline; text-underline-offset:4px; padding:4px 0; color:var(--green) }
+#pdfLabel { overflow-wrap:anywhere; min-width:0; flex:1 }
+#removePdf { color:var(--red) !important }
+#count { white-space:nowrap }
+.note { margin:11px 0 }
+#proofText { max-width:660px; margin:30px auto; font:18px/2 var(--song); overflow-wrap:anywhere; color:var(--ink) }
+#proofText h1 { white-space:normal; font-size:1.8em; line-height:1.5; margin-bottom:8px; letter-spacing:.035em }
+#proofText h2 { font-size:1.4em; margin:1em 0 .5em }
+#proofText p { margin:1.15em 0; text-align:justify }
+#proofText pre,#proofText table { max-width:100%; overflow:auto; display:block }
+#proofText blockquote { margin:1em 0; padding-left:1.2em; border-left:2px solid var(--red) }
+#proofText u { color:var(--red); text-underline-offset:4px }
+#proofText small { font:14px/2 "Microsoft YaHei",sans-serif; color:var(--muted) }
+dialog { color:var(--ink); background:var(--white); border:1px solid var(--line); width:min(92%,450px); padding:28px }
+dialog::backdrop { background:#17271f66 }
+dialog p { margin:14px 0; overflow-wrap:anywhere }
+#confirmText { font:18px/1.6 var(--song) }
+dialog .actions { margin-top:26px; justify-content:flex-end }
+#menu { display:none }
+@media(max-width:900px) {
+  main { display:block; margin-top:16px }
+  #menu { display:inline-block; padding-left:0 }
+  #sidebar { margin-bottom:15px }
+  #sidebar:not(.open) #drafts { display:none }
+  aside h2,aside a { display:none }
+  aside .line { padding-bottom:0; border-color:var(--line) }
+  #drafts { max-height:270px }
+  #status { font-size:12px }
+}
+@media(max-width:600px) {
+  header { flex-wrap:wrap; gap:0; padding:9px 5vw 5px }
+  h1 { font-size:16px }
+  h1 span { display:none }
+  .actions { gap:6px }
+  .primary { padding:5px 14px }
+  #status { order:3; width:100%; margin-top:3px }
+  header .actions { display:contents }
+  header #save { margin-left:auto; margin-right:8px }
+  #details { gap:6px 12px; margin:12px 0 }
+  #details label { gap:5px }
+  #details label:last-child { min-height:32px }
+  .tools { margin-bottom:8px }
+  .line.note { align-items:baseline }
+  #body { font-size:17px }
+  dialog { padding:22px }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hilbertmath<span>写作室</span></h1>
+  <div class="actions">
+    <span id="status" role="status">本机草稿</span>
+    <button id="save" title="Ctrl + S">保存草稿</button>
+    <button id="publish" class="primary">发布</button>
+  </div>
+</header>
+<main>
+  <aside id="sidebar">
+    <div class="line">
+      <h2>我的稿件</h2>
+      <button id="menu" aria-controls="drafts" aria-expanded="false">我的稿件 ▾</button>
+      <button id="newDraft">＋ 新建</button>
+    </div>
+    <div id="drafts" aria-label="稿件列表"></div>
+    <a href="https://hilbertear.github.io/Hilbertmath/" target="_blank" rel="noopener noreferrer">查看网站 ↗</a>
+  </aside>
+  <section aria-label="稿件">
+    <p id="notice" role="alert" hidden></p>
+    <p id="result" hidden>已提交，发布后可查看。<a target="_blank" rel="noopener noreferrer">查看页面 ↗</a></p>
+    <div class="line tools">
+      <div class="left">
+        <button id="edit" aria-pressed="true">写作</button>
+        <button id="preview" aria-pressed="false">预览</button>
+      </div>
+      <button id="import">导入文章</button>
+      <input id="textInput" type="file" accept=".md,.txt" hidden>
+    </div>
+    <div id="editor">
+      <div id="details">
+        <label>栏目 <select id="kind">
+          <option value="essay">随笔</option><option value="reading">阅读摘记</option>
+          <option value="math">数学随想</option><option value="paper">论文</option>
+        </select></label>
+        <label>日期 <input id="date" type="date" required></label>
+        <label><input id="comments" type="checkbox" checked>开启评论</label>
+      </div>
+      <input id="title" aria-label="标题" placeholder="标题" maxlength="180" autocomplete="off">
+      <div id="paper" hidden>
+        <div class="fields">
+          <label>版本 <select id="version"><option>预印本</option><option>论文</option><option>工作稿</option><option>v1 · AI 初稿</option></select></label>
+          <label class="wide">原文 <input id="link" type="url" maxlength="2000" placeholder="https://arxiv.org/abs/…" autocomplete="off"></label>
+        </div>
+        <div class="fields">
+          <button id="pickPdf">上传 PDF</button>
+          <input id="pdfInput" type="file" accept=".pdf,application/pdf" hidden>
+          <span id="pdfLabel" class="muted"></span><button id="removePdf" hidden>移除附件</button>
+        </div>
+      </div>
+      <textarea id="body" aria-label="正文" spellcheck="false" maxlength="300000" placeholder="在这里写，或粘贴一篇短文。"></textarea>
+      <div class="line note">
+        <span>支持纯文本和 Markdown，段间留空行。导入可选 UTF-8 的 .md 或 .txt 文件。</span>
+        <span id="count"></span>
+      </div>
+      <div class="fields">
+        <label class="wide">标签 <input id="tags" autocomplete="off" maxlength="200" placeholder="选填，用逗号分隔"></label>
+      </div>
+    </div>
+    <div id="proof" hidden>
+      <article id="proofText" aria-label="正文预览"></article>
+      <p class="note">这里显示公式源码。发布后，网站会排版数学公式。</p>
+    </div>
+  </section>
+</main>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">确认发布到个人网站？</h2>
+  <p id="confirmText"></p>
+  <p>全文、链接和附件将提交至公开的 GitHub 仓库，提交记录会保留。请检查署名、正文及 PDF 作者与文档元数据，确认没有不想公开的信息。</p>
+  <p class="muted">如 Git 弹窗提示解锁密钥，请输入本机 SSH 密钥口令。提交成功后，这份稿件仅供查阅。</p>
+  <div class="actions">
+    <button id="cancelPublish" autofocus>再改改</button>
+    <button id="confirmPublish" class="primary">确认公开发布</button>
+  </div>
+</dialog>
+<script>
+'use strict';
+const key='__SESSION_KEY__';
+const $ = id => document.getElementById(id);
+const names = {essay:'随笔', reading:'阅读摘记', math:'数学随想', paper:'论文'};
+const fields = ['title','kind','date','body','tags','link','version'];
+let current = {}, file = null, items = [], busy = false, editing = true;
+let revision = 0, saved = 0, timer, writing;
+const isPaper = () => $('kind').value === 'paper';
+const hasChanges = () => saved !== revision;
+const today = () => {
+  const d = new Date();
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+};
+
+async function api(path, data) {
+  const options = {headers:{'X-Studio-Key':key}, cache:'no-store', mode:'same-origin', redirect:'error'};
+  if (data !== undefined) {
+    options.method = 'POST';
+    options.headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(data);
+  }
+  let response;
+  try {
+    response = await fetch('/api/'+path, options);
+  } catch {
+    throw new Error('与写作室的连接中断。请先复制正文留存，再重新打开写作室核对稿件状态。');
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !Object.keys(result).length) {
+    throw new Error(result.error || '写作室没有返回有效结果，请检查本地服务。');
+  }
+  return result;
+}
+
+function notice(text='', good=false) {
+  $('notice').hidden = !text;
+  $('notice').classList.toggle('good',good);
+  $('notice').textContent = text;
+}
+function warn(error) {
+  notice(error.message || '操作未完成，请重试。');
+  $('status').textContent = hasChanges() ? '未保存，请保留此页' : '请查看提示';
+}
+function controls() {
+  const locked = Boolean(current.published);
+  $('edit').textContent = locked ? '查看原稿' : '写作';
+  for (const id of ['import','save','publish','pickPdf','removePdf']) {
+    $(id).hidden = locked || (id==='removePdf' && !current.pdfName) || (id==='import' && !editing);
+  }
+  for (const button of document.querySelectorAll('button')) button.disabled = busy;
+  for (const input of document.querySelectorAll('input,select,textarea')) {
+    if (input.tagName === 'TEXTAREA' || ['text','date','url'].includes(input.type)) input.readOnly = busy || locked;
+    else input.disabled = busy || locked;
+  }
+  $('paper').hidden = !isPaper();
+  $('pickPdf').textContent = current.pdfName ? '更换 PDF' : '上传 PDF';
+  $('pdfLabel').textContent = current.pdfName || 'PDF 和原文链接至少填一项。文件上限 25 MiB。';
+  $('body').placeholder = isPaper() ? '论文介绍（选填）。论文链接和 PDF 会显示在正文上方。' : '在这里写，或粘贴一篇短文。';
+  $('count').textContent = $('body').value.replace(/\s/g,'').length + ' 字';
+}
+function mode(edit, html='') {
+  editing = edit;
+  $('proof').hidden = edit;
+  $('editor').hidden = !edit;
+  $('edit').setAttribute('aria-pressed',String(edit));
+  $('preview').setAttribute('aria-pressed',String(!edit));
+  // Templates are inert. Only copy text and a small set of typography elements.
+  const fragment = document.createElement('template');
+  fragment.innerHTML = html;
+  const allowed = new Set('h1 h2 h3 h4 h5 h6 p br hr span strong b i em small code pre ul ol li sub sup blockquote table thead tbody td th tr del mark'.split(' '));
+  function add(parent, node) {
+    if (node.nodeType === Node.TEXT_NODE) { parent.append(node.data); return; }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const tag = node.localName;
+    if (tag === 'img') { parent.append('〔图片 · '+(node.getAttribute('alt') || '发布后查看')+'〕'); return; }
+    if (!allowed.has(tag) && tag !== 'a') return;
+    const el = document.createElement(tag==='a' ? 'u' : tag);
+    for (const child of node.childNodes) add(el,child);
+    parent.append(el);
+  }
+  const target = $('proofText');
+  target.replaceChildren();
+  for (const node of fragment.content.childNodes) add(target,node);
+  controls();
+}
+function list() {
+  const box = $('drafts');
+  box.replaceChildren();
+  if (!items.length) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = '开始写作后，草稿会自动保存在本机。';
+    box.append(p);
+  }
+  for (const item of items) {
+    const button = document.createElement('button');
+    button.textContent = item.title || '未命名';
+    const meta = document.createElement('small');
+    meta.textContent = [names[item.kind],item.published ? '已提交':'草稿',String(item.updated || '').slice(0,10)].filter(Boolean).join(' · ');
+    button.append(meta);
+    button.setAttribute('aria-current',String(current.id === item.id));
+    button.disabled = busy;
+    button.onclick = () => run(async () => openDraft(await api('draft?id='+encodeURIComponent(item.id))));
+    box.append(button);
+  }
+}
+function remember() {
+  const {id, title, kind, updated, published} = current;
+  items = [{id,title,kind,updated,published}, ...items.filter(x=>x.id!==id)];
+  list();
+}
+function openDraft(draft={}) {
+  current = {id:'', kind:'essay', date:today(), version:'预印本', comments:true, pdfName:'', ...draft};
+  revision = saved = 0;
+  file = null;
+  for (const id of fields) $(id).value = current[id] || '';
+  $('comments').checked = current.comments;
+  $('status').textContent = current.published ? '已提交 · 只读' : (current.id ? '已保存到本机' : '本机自动保存');
+  $('result').hidden = !current.published;
+  const link = $('result').querySelector('a');
+  link.href = current.url && current.url.startsWith('https://') ? current.url : 'https://hilbertear.github.io/Hilbertmath/';
+  $('sidebar').classList.remove('open');
+  $('menu').setAttribute('aria-expanded','false');
+  list();
+  mode(true);
+  window.scrollTo(0,0);
+}
+function changed() {
+  revision++;
+  clearTimeout(timer);
+  $('status').textContent = '待保存';
+  $('count').textContent = $('body').value.replace(/\s/g,'').length + ' 字';
+  timer = setTimeout(() => flush().catch(warn),900);
+}
+function asBase64(pdf) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('无法读取 PDF，请重新选择文件。'));
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.readAsDataURL(pdf);
+  });
+}
+// Each request captures one revision. Never write its text back over newer keystrokes.
+async function persist() {
+  while (hasChanges()) {
+    const target = revision, attached = file;
+    const data = {id:current.id, updated:current.updated, pdfName:current.pdfName, comments:$('comments').checked};
+    for (const id of fields) data[id] = $(id).value;
+    if (!data.id && !data.title.trim() && !data.body.trim() && !data.pdfName && !data.link.trim() && !data.tags.trim()) {
+      saved = target;
+      $('status').textContent = '本机自动保存';
+      return;
+    }
+    $('status').textContent = '正在保存…';
+    if (attached) data.pdfBase64 = await asBase64(attached);
+    const result = await api('save',data);
+    current = result;
+    file = null;
+    saved = target;
+    remember();
+    $('status').textContent = '已保存到本机';
+    notice();
+  }
+}
+function flush() {
+  clearTimeout(timer);
+  if (!writing) writing = persist().finally(() => {writing = null;});
+  return writing;
+}
+// A switch, file replacement or publish holds the editor until all prior saves finish.
+async function run(action, saveFirst=true) {
+  if (busy) return;
+  busy = true;
+  controls();
+  notice();
+  try {
+    if (saveFirst) await flush();
+    await action();
+  } catch (error) {
+    warn(error);
+  } finally {
+    busy = false;
+    controls();
+  }
+}
+$('editor').addEventListener('input', e => {
+  if (e.target.type==='file' || busy || current.published) return;
+  changed();
+  if (e.target.id==='kind') controls();
+});
+$('kind').addEventListener('change', () => {
+  if (!isPaper() && (current.pdfName || $('link').value.trim())) {
+    $('kind').value = 'paper';
+    notice('如需改为普通文章，请先清空原文链接并移除 PDF，或新建一份稿件。');
+  }
+  controls();
+});
+$('newDraft').onclick = () => run(async () => {openDraft(); $('title').focus();});
+$('menu').onclick = () => $('menu').setAttribute('aria-expanded',String($('sidebar').classList.toggle('open')));
+$('save').onclick = () => run(async () => {
+  if (!current.id) throw new Error('先写下标题或正文，即可保存草稿。');
+  $('status').textContent = '已保存到本机';
+});
+$('edit').onclick = () => mode(true);
+$('preview').onclick = () => run(async () => {
+  if (!current.id) throw new Error('先写下标题或正文，再预览。');
+  const result = await api('preview',{id:current.id,updated:current.updated});
+  mode(false,result.html);
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='s') {
+    e.preventDefault();
+    if (!busy && !current.published && !$('confirm').open) $('save').click();
+  }
+});
+window.addEventListener('beforeunload', e => {
+  if (hasChanges() || busy) {e.preventDefault(); e.returnValue = true;}
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !busy && hasChanges()) flush().catch(warn);
+});
+
+$('import').onclick = () => $('textInput').click();
+$('textInput').onchange = e => {
+  const source = e.target.files[0];
+  e.target.value = '';
+  if (!source) return;
+  run(async () => {
+    if (!/\.(txt|md)$/i.test(source.name) || source.size > 1500000) throw new Error('请选 UTF-8 的 .md 或 .txt 文件，正文不超过 30 万字。');
+    let text;
+    try {
+      text = new TextDecoder('utf-8',{fatal:true}).decode(await source.arrayBuffer()).replace(/\r\n?/g,'\n');
+    } catch {
+      throw new Error('无法读取，请先把文件另存为 UTF-8 编码。');
+    }
+    const front = /\.md$/i.test(source.name) && text.match(/^---[ \t]*\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|$)/);
+    if (front && /^[\w-]+\s*:/m.test(front[0])) {
+      if (!window.confirm('文首有文件属性，可能含有作者和邮箱。仅导入正文，跳过这些属性？')) return;
+      text = text.slice(front[0].length).trimStart();
+    }
+    if (!text.trim() || text.includes('\0') || text.length>300000) throw new Error('正文为空、含有非法字符或超过 30 万字。');
+    if ($('body').value.trim()) {
+      if (!window.confirm('本篇已保存到本机。要把导入的内容另存为一篇新稿吗？')) return;
+      openDraft();
+    }
+    if (!$('title').value.trim()) {
+      const heading = text.match(/^#\s+([^\n]+)\n/);
+      const guess = heading ? heading[1].trim() : source.name.replace(/\.[^.]+$/,'');
+      $('title').value = guess.slice(0,180);
+      if (heading && guess.length <= 180) text = text.slice(heading[0].length).replace(/^\n+/,'');
+    }
+    $('body').value = text;
+    changed();
+    await flush();
+  });
+};
+$('pickPdf').onclick = () => $('pdfInput').click();
+$('pdfInput').onchange = e => {
+  const pdf = e.target.files[0];
+  e.target.value = '';
+  if (!pdf) return;
+  run(async () => {
+    if (!/\.pdf$/i.test(pdf.name) || pdf.size>25*1024*1024 || (await pdf.slice(0,5).text())!=='%PDF-') {
+      throw new Error('请选择有效的 PDF 文件，大小不超过 25 MiB。');
+    }
+    if (writing) await writing.catch(()=>{});
+    file = pdf;
+    current.pdfName = pdf.name;
+    changed();
+    await flush();
+  },false);
+};
+$('removePdf').onclick = () => run(async () => {
+  if (writing) await writing.catch(()=>{});
+  file = null;
+  current.pdfName = '';
+  changed();
+  await flush();
+},false);
+
+$('publish').onclick = () => run(async () => {
+  if (!$('title').value.trim()) throw new Error('请先填写标题。');
+  if (!$('date').value) throw new Error('请选择日期。');
+  if (!isPaper() && !$('body').value.trim()) throw new Error('请先写下正文。');
+  if (isPaper()) {
+    const link = $('link').value.trim();
+    if (!link && !current.pdfName) throw new Error('请上传 PDF 或填写论文的原文链接。');
+    if (link && (!/^https:\/\//i.test(link) || !$('link').validity.valid)) throw new Error('原文链接需要以 https:// 开头。');
+  }
+  $('confirmText').textContent = names[current.kind]+'　《'+current.title+'》'+(current.pdfName ? '　附 '+current.pdfName : '');
+  $('confirm').showModal();
+});
+$('cancelPublish').onclick = () => $('confirm').close();
+$('confirmPublish').onclick = () => {
+  $('confirm').close();
+  run(async () => {
+    $('status').textContent = '正在检查并发布，请留意 Git 弹窗…';
+    const result = await api('publish',{id:current.id,updated:current.updated});
+    openDraft({...current,published:true,url:result.url,updated:result.updated});
+    remember();
+    notice(result.message || '已提交到 GitHub，等待网站更新。',true);
+  });
+};
+async function keepAlive() {
+  if (!document.hidden) {
+    try { await api('ping'); }
+    catch (error) { warn(error); }
+  }
+}
+setInterval(keepAlive, 240000);
+document.addEventListener('visibilitychange', keepAlive);
+run(async () => {
+  items = (await api('drafts')).items;
+  openDraft();
+},false);
+</script>
+</body>
+</html>

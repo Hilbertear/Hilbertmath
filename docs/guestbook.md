@@ -12,6 +12,6 @@ comment_direct_url: "https://github.com/Hilbertear/Hilbertmath/discussions/1"
 
 # 留言板
 
-欢迎在这里留下与具体文章无关的想法、问题或问候。如果想讨论某篇文章，请优先使用文章末尾的评论区，这样上下文会更清楚。
+想聊哪篇文章，可以直接在文末留言。旧站首页的留言也保留在下面。
 
-评论由 GitHub Discussions 提供，需要登录 GitHub。旧站首页的历史留言会在下方继续保留；请避免公开联系方式或其他敏感信息。
+留言公开可见，请别留下联系方式等私人信息。

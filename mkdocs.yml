@@ -7,6 +7,10 @@ repo_name: Hilbertear/Hilbertmath
 edit_uri: ""
 copyright: Copyright &copy; 2025–2026 希尔伯特的眼泪
 
+exclude_docs: |
+  assets/cinema/*.webp
+  javascripts/cinema.js
+
 theme:
   name: material
   custom_dir: overrides
@@ -46,6 +50,9 @@ nav:
       - 简短介绍: about.md
       - 留言板: guestbook.md
   - 首页: index.md
+  - 论文:
+      - 论文介绍: papers/index.md
+      - 球面上的两个零点: papers/aimpl-2-5.md
   - 数学:
       - 数学首页: math.md
       - 偏微分方程: pde.md
@@ -74,7 +81,8 @@ nav:
       - 资源首页: resources.md
       - 数学资源: mathresources.md
       - 物理资源: phyresources.md
-  - 标签: tags.md
+      - 标签: tags.md
+      - 全部文章: explore.md
 
 plugins:
   - search:
@@ -99,9 +107,10 @@ extra_css:
   - stylesheets/comments.css
   - stylesheets/editorial.css
   - stylesheets/content-motion.css
-  - stylesheets/math-playground.css
   - stylesheets/reading-delight.css
   - stylesheets/cinema.css
+  - stylesheets/math-playground.css
+  - stylesheets/papers.css
 
 extra_javascript:
   - javascripts/config.js
@@ -110,9 +119,10 @@ extra_javascript:
   - javascripts/content-motion.js
   - javascripts/math-playground.js
   - javascripts/reading-delight.js
-  - javascripts/cinema.js
+  - javascripts/papers.js
 
 extra:
+  generator: false
   giscus:
     repo: Hilbertear/Hilbertmath
     repo_id: R_kgDON0o4Vg

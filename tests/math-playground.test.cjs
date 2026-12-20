@@ -1,55 +1,27 @@
-"use strict";
-const test = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const { sampleCurve, curvePath, normalizePhase } = require("../docs/javascripts/math-playground.js");
+const { associate } = require("../docs/javascripts/math-playground.js");
+const dot = (p, q) => p.reduce((s, v, i) => s + v * q[i], 0);
+const close = (x, y) => assert.ok(Math.abs(x-y) < 1e-7);
 
-test("all presets yield finite, bounded, closed curves at every slider phase", function () {
-  for (const [a, b] of [[2, 3], [3, 4], [5, 6]]) {
-    for (let phase = 0; phase <= 360; phase += 5) {
-      const points = sampleCurve(a, b, phase);
-      assert.equal(points.length, 241);
-      for (const [x, y] of points) {
-        assert.ok(Number.isFinite(x) && Number.isFinite(y));
-        assert.ok(x >= 64 - 1e-10 && x <= 296 + 1e-10);
-        assert.ok(y >= 23 - 1e-10 && y <= 149 + 1e-10);
-      }
-      assert.ok(Math.abs(points[0][0] - points.at(-1)[0]) < 1e-10);
-      assert.ok(Math.abs(points[0][1] - points.at(-1)[1]) < 1e-10);
+test("the waist becomes a straight line", () => {
+  for (const u of [-Math.PI, -1, 0, .86, Math.PI]) {
+    const a = associate(u, 0, 0), b = associate(u, 0, Math.PI/2);
+    close(Math.hypot(...a), 1); close(a[2], 0);
+    close(Math.hypot(b[0], b[1]), 0); close(b[2], u);
+  }
+});
+
+test("all intermediate patches have the same first fundamental form", () => {
+  const h = .00001;
+  for (const a of [0, .24, .81, 1.41, Math.PI/2]) {
+    for (const [u, v] of [[.32, 1.34], [-.82, -1.2], [-2.43, .04]]) {
+      const diff = (p, q) => p.map((x, i) => (x-q[i])/(2*h));
+      const du = diff(associate(u+h,v,a), associate(u-h,v,a));
+      const dv = diff(associate(u,v+h,a), associate(u,v-h,a));
+      close(dot(du,dv), 0);
+      close(dot(du,du), Math.cosh(v)**2);
+      close(dot(dv,dv), Math.cosh(v)**2);
     }
   }
-});
-
-test("phase is periodic; the controls and equations agree at t = 0", function () {
-  for (const [a, b] of [[2, 3], [3, 4], [5, 6]]) {
-    assert.deepEqual(sampleCurve(a, b, 45), sampleCurve(a, b, 405));
-    assert.deepEqual(sampleCurve(a, b, -90), sampleCurve(a, b, 270));
-    assert.deepEqual(sampleCurve(a, b, 0), sampleCurve(a, b, 360));
-    assert.deepEqual(sampleCurve(a, b, 90)[0], [296, 86]);
-  }
-  assert.equal(normalizePhase(-10), 350);
-  assert.equal(normalizePhase(721), 1);
-});
-
-test("path data uses only finite SVG move and line coordinates", function () {
-  const data = curvePath(5, 6, 137);
-  assert.match(data, /^M\d+\.\d{2},\d+\.\d{2}( L\d+\.\d{2},\d+\.\d{2}){240}$/);
-});
-
-test("invalid or unbounded curve input is rejected", function () {
-  for (const args of [[0, 3, 45], [2, 99, 45], [2.5, 3, 45], [2, 3, Infinity], [2, 3, NaN], [2, 3, 45, 0], [2, 3, 45, 10000]]) {
-    assert.throws(function () { sampleCurve(...args); }, RangeError);
-  }
-});
-
-test("the static no-JavaScript SVG is the actual default 2:3, 45-degree curve", function () {
-  const markdown = fs.readFileSync(path.join(__dirname, "../docs/index.md"), "utf8");
-  const trace = markdown.match(/<path data-hm-trace[^>]* d="([^"]+)"/);
-  const highlight = markdown.match(/<path data-hm-highlight[^>]* d="([^"]+)"/);
-  assert.ok(trace && highlight);
-  assert.equal(trace[1], curvePath(2, 3, 45, 180));
-  assert.equal(highlight[1], trace[1]);
-  assert.match(markdown, /data-hm-math-controls hidden/);
-  assert.match(markdown, /type="range" min="0" max="360" value="45" step="1"/);
 });

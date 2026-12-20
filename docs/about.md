@@ -15,9 +15,9 @@ comments: false
 
 - [Logarithmic Convergence at the Vertex of a Scalar-Flat Kähler Cone](https://github.com/Hilbertear/scalar-flat-cone-counterexample) · [v1 · AI 初稿](https://github.com/Hilbertear/scalar-flat-cone-counterexample/releases/tag/v1) · [PDF](https://github.com/Hilbertear/scalar-flat-cone-counterexample/releases/download/v1/scalar_flat_cone_counterexample.pdf) · 2026.12
 - [A Counterexample to Chen’s Gradient Conjecture for the Complex Monge–Ampère Equation](https://github.com/Hilbertear/chen-gradient-counterexample) · [v1 · AI 初稿](https://github.com/Hilbertear/chen-gradient-counterexample/releases/tag/v1) · [PDF](https://github.com/Hilbertear/chen-gradient-counterexample/releases/download/v1/chen_gradient_counterexample.pdf) · 2026.12
-- [Branched Covers and Fiberwise Degeneration along Weak Kähler Geodesics](https://arxiv.org/abs/2611.07451) · arXiv:2611.07451 · 2026.11
+- [Branched Covers and Fiberwise Degeneration along Weak Kähler Geodesics](https://arxiv.org/abs/2611.07451) · 2026.11　[论文介绍与交互图](papers/aimpl-2-5.md)
 
-<details>
+<details id="preprint-versions">
 <summary>GitHub 论文版本说明 · How I label papers on GitHub</summary>
 <p><strong>v1 · AI 初稿 / Initial draft</strong><br>
 第一版通常由 AI 直接生成。<br>
@@ -42,5 +42,3 @@ These labels apply only to papers I explicitly mark on GitHub. Peer review statu
 - **2025.10—2026.02 · 罗马第二大学（University of Rome Tor Vergata）**：交换学习。
 - **2025.08 · 北京大学**：微分几何暑期学校。
 - **2025.07 · 西湖大学**：国际数学暑期学校。
-
-本站主要收录[数学笔记](math.md)与[日常写作](write.md)。

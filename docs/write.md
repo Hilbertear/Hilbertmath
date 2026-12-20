@@ -6,15 +6,11 @@ hide:
 comments: false
 ---
 
-<p class="hm-eyebrow">ESSAYS & MARGINALIA</p>
-
 # 写作
-
-把困惑与感受写下来，保留思考发生时的温度。
 
 <div class="hm-topic-links" markdown>
 
-[随笔 →](write3.md) · [阅读摘记 →](write2.md) · [电影 →](movie.md)
+[随笔](write3.md) · [阅读摘记](write2.md) · [电影](movie.md)
 
 </div>
 

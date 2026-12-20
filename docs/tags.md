@@ -8,6 +8,4 @@ comments: false
 
 # 标签
 
-按主题浏览数学随想、阅读摘记和个人写作。
-
 <!-- material/tags -->

@@ -1,0 +1,333 @@
+/* Scoped to the bibliography and paper figures. Keep the site's shared chrome. */
+.md-content__inner:has(.hm-paper) { max-width: calc(1100px + 2.4rem); }
+.md-content__inner:has(.hm-paper-index) { max-width: 45rem; }
+.hm-paper, .hm-paper-index {
+  --figure-ink: #11392f;
+  --figure-muted: #46665d;
+  --figure-red: #a43f23;
+  --paper-roman: Georgia, "Times New Roman", serif;
+  color: var(--hm-ink-strong);
+  font-family: var(--hm-serif);
+  container-type: inline-size;
+}
+[data-md-color-scheme="slate"] :is(.hm-paper, .hm-paper-index) {
+  --figure-ink: #d4e7df;
+  --figure-muted: #a5c7bc;
+  --figure-red: #ffac8c;
+}
+
+.md-typeset :is(.hm-paper, .hm-paper-index) h1 {
+  font-size: clamp(29px, 3vw, 41px);
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.45;
+  letter-spacing: .045em;
+}
+.md-typeset :is(.hm-paper, .hm-paper-index) h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  letter-spacing: .025em;
+  line-height: 1.56;
+  font-size: 22px;
+}
+.md-typeset :is(.hm-paper, .hm-paper-index) .paper-kicker {
+  color: var(--figure-red);
+  font: 15px/1.5 var(--paper-roman);
+  margin: 0 0 10px;
+  letter-spacing: .1em;
+}
+.md-typeset :is(.hm-paper, .hm-paper-index) a {
+  text-decoration: underline;
+  text-decoration-color: var(--hm-line);
+  text-underline-offset: .36em;
+  text-decoration-thickness: 1px;
+  color: var(--figure-muted);
+}
+.md-typeset :is(.hm-paper, .hm-paper-index) :is(a, button, summary):hover,
+.md-typeset .hm-paper button[aria-pressed=true] {
+  color: var(--figure-red);
+  text-decoration-color: currentColor;
+}
+.md-typeset .hm-paper-entry {
+  margin: 24px 0 54px;
+  padding-block: 28px;
+  border-block: 1px solid var(--hm-line);
+  font-size: 16px;
+  line-height: 1.9;
+}
+.md-typeset .hm-paper-entry h2 {
+  font: 400 clamp(23px, 3vw, 33px)/1.32 var(--paper-roman);
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.md-typeset .hm-paper-entry h2 a { color: inherit; text-decoration: none; }
+.md-typeset .hm-paper-entry .paper-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin: 26px 0 4px;
+  font: 14px/1.8 var(--hm-sans);
+}
+.md-typeset .hm-paper-entry .paper-links a:first-child { color: var(--figure-red); }
+.hm-paper { margin: 0 auto 40px; max-width: 1100px; }
+.md-typeset .hm-paper p { margin: 0; }
+.hm-paper i { font-family: var(--paper-roman); }
+.hm-paper .paper-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.hm-paper .paper-heading > div { flex: 1 1 530px; max-width: 785px; }
+.md-typeset .hm-paper .paper-lead { margin-top: 13px; font-size: 16px; line-height: 1.92; }
+.hm-paper .paper-cite { font: italic 15px/2 var(--paper-roman); white-space: nowrap; }
+
+/* All four views share one time parameter. */
+.hm-paper :is(.paper-controls, .paper-slider, .paper-actions, .paper-status, .paper-end) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hm-paper .paper-controls {
+  border-block: 1px solid var(--hm-line);
+  margin: 26px auto 0;
+  padding: 14px 0;
+  gap: 1.4em;
+  background: var(--hm-paper);
+}
+.hm-paper .paper-slider { flex: 1; max-width: 545px; gap: 12px; }
+.hm-paper .paper-slider output {
+  color: var(--figure-red);
+  min-width: 3.6em;
+  font: italic 21px/1.2 var(--paper-roman);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.hm-paper button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 0;
+  touch-action: manipulation;
+}
+.hm-paper .paper-slider button { min-width: 28px; font: 18px var(--paper-roman); }
+.hm-paper .paper-slider input[type=range] {
+  appearance: none;
+  flex: 1;
+  min-width: 56px;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  cursor: pointer;
+  background: transparent;
+  accent-color: var(--figure-red);
+}
+.hm-paper input::-webkit-slider-runnable-track { background: var(--figure-muted); height: 1px; }
+.hm-paper input::-moz-range-track { background: var(--figure-muted); height: 1px; }
+.hm-paper input::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: var(--figure-red);
+  border-radius: 50%;
+  margin-top: -6px;
+  box-shadow: 0 0 0 3px var(--hm-paper);
+}
+.hm-paper input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--hm-paper);
+  background: var(--figure-red);
+  border-radius: 50%;
+}
+.hm-paper .paper-actions {
+  color: var(--figure-muted);
+  font: 14px/1.55 var(--hm-sans);
+  gap: 20px;
+}
+.hm-paper .paper-actions button {
+  text-decoration: underline;
+  text-decoration-color: var(--hm-line);
+  text-underline-offset: .44em;
+  white-space: nowrap;
+}
+.hm-paper .paper-status {
+  gap: 16px;
+  margin-top: 12px;
+  color: var(--hm-muted);
+  font: 13px/1.7 var(--hm-sans);
+}
+.hm-paper [data-part=readout] { color: var(--figure-red); }
+
+/* Canvas dimensions are set independently of the backing-store resolution. */
+.hm-paper .paper-plates {
+  display: grid;
+  grid-template-columns: .93fr 1.12fr 1fr;
+  gap: 2.2%;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hm-line);
+}
+.md-typeset .hm-paper figure {
+  display: block;
+  margin: 0 auto;
+  min-width: 0;
+  width: 100%;
+}
+.hm-paper canvas {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 25cqw, 270px);
+  margin: 0 auto;
+  user-select: none;
+}
+.hm-paper canvas[tabindex] { cursor: ew-resize; touch-action: pan-y; }
+.hm-paper canvas[data-part=earth] { cursor: grab; }
+.hm-paper canvas[data-part=earth]:active { cursor: grabbing; }
+.hm-paper canvas:focus-visible { outline: 2px solid var(--figure-red); outline-offset: -2px; }
+.hm-paper:not([data-ready]) canvas { display: none; }
+.md-typeset .hm-paper figcaption {
+  margin: 10px 0 0;
+  max-width: none;
+  text-align: left;
+  color: var(--hm-ink);
+  font: 14px/1.86 var(--hm-serif);
+}
+.md-typeset .hm-paper .paper-plates h2 { font-size: 19px; margin-bottom: 7px; }
+.md-typeset .hm-paper .paper-plates h2 span {
+  color: var(--figure-red);
+  font: italic 17px var(--paper-roman);
+  margin-right: 12px;
+}
+.hm-paper .paper-proof {
+  display: grid;
+  grid-template-columns: 1fr 1.14fr;
+  align-items: center;
+  gap: 6%;
+  margin: 56px auto 0;
+  max-width: 970px;
+}
+.hm-paper .paper-proof canvas { height: auto; aspect-ratio: 460 / 248; }
+.md-typeset .hm-paper .paper-proof figcaption {
+  text-align: center;
+  color: var(--hm-muted);
+  font: 13px/1.75 var(--hm-sans);
+}
+.md-typeset .hm-paper :is(.paper-proof, .paper-formulas) p {
+  margin-top: 13px;
+  font: 15.5px/1.97 var(--hm-serif);
+}
+.md-typeset .hm-paper .paper-derivation {
+  margin: 36px auto 0;
+  padding: 12px 0 0;
+  max-width: 970px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--hm-line);
+  color: inherit;
+  box-shadow: none;
+}
+.md-typeset .hm-paper .paper-derivation > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  list-style: none;
+  cursor: pointer;
+  font: 16px/1.75 var(--hm-serif);
+}
+.md-typeset .hm-paper .paper-derivation > summary::-webkit-details-marker { display: none; }
+.md-typeset .hm-paper .paper-derivation > summary::before { display: none; }
+.md-typeset .hm-paper .paper-derivation > summary::after {
+  position: static;
+  inset: auto;
+  content: "＋";
+  width: auto;
+  height: auto;
+  background: none;
+  mask: none;
+  transform: none;
+  color: var(--figure-red);
+}
+.md-typeset .hm-paper .paper-derivation[open] > summary::after { content: "−"; }
+.hm-paper .paper-formulas { max-width: 743px; margin: 20px auto; }
+.hm-paper .paper-eq {
+  margin: 1.1em 0;
+  text-align: center;
+  font: italic 18px/1.85 var(--paper-roman);
+  overflow-wrap: anywhere;
+}
+.hm-paper .paper-fraction {
+  display: inline-flex;
+  vertical-align: middle;
+  flex-direction: column;
+  max-width: 100%;
+  line-height: 1.55;
+}
+.hm-paper .paper-fraction > span:first-child { border-bottom: 1px solid; }
+.md-typeset .hm-paper .paper-end {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 32px;
+  border-top: 1px solid var(--hm-line);
+  padding-top: 18px;
+  font: 13px/1.85 var(--hm-sans);
+}
+@container (max-width: 825px) {
+  .hm-paper .paper-controls { gap: 15px; }
+  .hm-paper .paper-actions { font-size: 13px; gap: 13px; }
+  .hm-paper .paper-slider { gap: 6px; }
+  .hm-paper .paper-slider output { font-size: 18px; }
+  .hm-paper .paper-status { font-size: 12px; }
+}
+@container (max-width: 695px) {
+  .md-typeset .hm-paper .paper-kicker { font-size: 13px; margin-bottom: 6px; }
+  .md-typeset .hm-paper .paper-lead { font-size: 15px; margin-top: 9px; }
+  .hm-paper .paper-heading { display: block; }
+  .hm-paper .paper-cite { display: inline-block; margin-top: 7px; font-size: 14px; }
+  .hm-paper .paper-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 3px 0;
+    margin-top: 16px;
+  }
+  .hm-paper .paper-slider { max-width: none; }
+  .hm-paper .paper-status { margin-top: 8px; }
+  .hm-paper .paper-status span + span { display: none; }
+  .hm-paper .paper-plates { grid-template-columns: minmax(0,1fr); gap: 18px; padding-top: 4px; margin-top: 16px; }
+  .hm-paper .paper-plates canvas { height: clamp(170px, 71cqw, 300px); }
+  .md-typeset .hm-paper figure { max-width: 465px; }
+  .md-typeset .hm-paper figure + figure { border-top: 1px solid var(--hm-line); padding-top: 8px; }
+  .hm-paper .paper-proof {
+    grid-template-columns: minmax(0,1fr);
+    border-top: 1px solid var(--hm-line);
+    margin-top: 28px;
+    padding-top: 24px;
+    gap: 24px;
+  }
+  .hm-paper .paper-eq { font-size: 16px; }
+  .md-typeset .hm-paper .paper-derivation { margin-top: 24px; }
+  .md-typeset .hm-paper .paper-end { display: grid; }
+  @media screen and (min-height: 560px) {
+    .hm-paper .paper-controls { position: sticky; top: var(--md-header-height, 2.4rem); z-index: 2; }
+  }
+}
+@container (max-width: 330px) {
+  .hm-paper .paper-actions { font-size: 12px; gap: 6px; }
+  .hm-paper .paper-eq { font-size: 14px; }
+}
+@media print {
+  .hm-paper .paper-controls, .hm-paper .paper-status span + span { display: none; }
+  .hm-paper figure, .hm-paper .paper-proof { break-inside: avoid; }
+}

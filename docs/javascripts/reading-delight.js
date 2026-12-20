@@ -60,6 +60,12 @@
       if (active) root.setAttribute("data-reading-focus", "true");
       else root.removeAttribute("data-reading-focus");
       exitButton.hidden = !active;
+      const menu = toolbar.closest("details");
+      if (menu) {
+        menu.open = false;
+        const target = active ? exitButton : menu.querySelector("summary");
+        target.focus({ preventScroll: true });
+      }
       focusButton.setAttribute("aria-pressed", String(active));
       if (announce && status) {
         focusStatus = active ? "已进入专注阅读。按 Esc 或点击退出按钮返回。" : "已退出专注阅读。";

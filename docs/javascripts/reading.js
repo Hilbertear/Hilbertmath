@@ -268,6 +268,17 @@
     });
     document.querySelectorAll("[data-reading-toolbar]").forEach(function (toolbar) {
       toolbar.hidden = false;
+      var settings = toolbar.closest("details");
+      if (!settings) return;
+      listen(document, "click", function (event) {
+        if (settings.open && !settings.contains(event.target)) settings.open = false;
+      });
+      listen(settings, "keydown", function (event) {
+        if (settings.open && event.key === "Escape") {
+          settings.open = false;
+          settings.querySelector("summary").focus();
+        }
+      });
     });
 
     listen(document, "click", function (event) {

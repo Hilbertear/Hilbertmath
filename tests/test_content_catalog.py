@@ -52,6 +52,14 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn('data-library-scope="writing"', rendered)
         self.assertNotIn('<script', rendered)
 
+    def test_front_has_two_short_lists_and_direct_links(self):
+        html = catalog.render_front(self.entries, "")
+        self.assertEqual(html.count("<section>"), 2)
+        self.assertEqual(html.count("<li>"), 10)
+        for path in ("writing/essays/running-dry/", "Geometry/midterm.pdf", "math/", "write/"):
+            self.assertIn(f'href="{path}"', html)
+        self.assertNotIn("hm-frame", catalog.render_entry(self.entries[0], ""))
+
     def test_compact_catalog(self):
         home = catalog.render_catalog(self.entries, "all", "")
         self.assertEqual(home.count('id="content"'), 1)

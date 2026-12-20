@@ -1,38 +1,14 @@
-<section class="hm-cover" data-cover data-scene="bamboo" aria-label="扉页">
-  <div class="hm-stills" aria-hidden="true">
-    <img src="{{ 'assets/cinema/bamboo.webp' | url }}" width="2022" height="778" fetchpriority="high" alt="">
-    <img src="{{ 'assets/cinema/rome.webp' | url }}" width="2022" height="778" fetchpriority="low" alt="">
-    <div class="hm-leaves"><i></i><i></i><i></i></div>
-  </div>
-  <div class="hm-cover-inner">
-    <div class="hm-cover-copy">
-      <h1 class="md-visually-hidden">数学笔记与日常写作</h1>
-      <div class="hm-epigraph">
-        <a href="{{ 'writing/essays/youth-existential-crisis/' | url }}">
-          我想留下些什么，想法或定理
-          <cite>随想录：普遍性青年存在主义危机</cite>
-        </a>
-        <a href="{{ 'writing/essays/seeing-the-world-through-film/' | url }}" hidden>
-          向右看向窗外，<br>我又看到墙上的涂鸦、风吹起的树叶……
-          <cite>用电影眼看世界</cite>
-        </a>
-      </div>
-    </div>
-    <div class="hm-cover-footer">
-      <a class="hm-down" href="#content">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>开始阅读
-      </a>
-      <a class="hm-phase-link" href="#phase">互动曲线</a>
-      <div class="hm-projection" role="group" aria-label="切换封面" hidden>
-        <span aria-live="polite" aria-atomic="true" data-caption>竹海</span>
-        <span class="hm-reel" aria-hidden="true"><span>01</span><i></i><span>02</span></span>
-        <button type="button" aria-label="上一幅" title="上一幅">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-        </button>
-        <button type="button" aria-label="下一幅" title="下一幅">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
+<section class="hm-opening" aria-label="首页题记与极小曲面">
+  <a class="hm-quote" href="{{ 'writing/essays/youth-existential-crisis/' | url }}">
+    <h1>我想留下些什么，想法或定理</h1>
+    <cite>随想录：普遍性青年存在主义危机</cite>
+  </a>
+  <figure class="hm-minimal" data-minimal hidden>
+    <canvas width="860" height="510" tabindex="0" aria-label="极小曲面。拖动旋转，方向键调整视角，Home 复位。">悬链面与螺旋面的等距变形</canvas>
+    <figcaption>
+      <button type="button" data-surface="0">悬链面</button>
+      <input type="range" min="0" max="100" step="1" value="100" aria-label="从悬链面到螺旋面的等距变形">
+      <button type="button" data-surface="100">螺旋面</button>
+    </figcaption>
+  </figure>
 </section>

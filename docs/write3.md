@@ -8,8 +8,6 @@ comments: false
 
 # 随笔
 
-关于成长、关系、焦虑、旅行，以及数学生活投下的影子。文章按日期倒序排列。
-
 <div class="hm-article-list" markdown>
 
 ## 2026

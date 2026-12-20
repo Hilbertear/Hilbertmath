@@ -190,7 +190,7 @@ def render_entry(entry: dict, page_url: str) -> str:
         f'data-scope="{_e(entry["scope"])}" data-kind="{_e(entry["kind"])}" data-year="{_e(entry["year"])}" '
         f'data-topics="{_e(json.dumps(entry["topics"], ensure_ascii=False))}" '
         f'data-search="{_e(searchable)}">'
-        '<span class="hm-frame" aria-hidden="true"></span><div class="hm-entry-info">'
+        '<div class="hm-entry-info">'
         f'<div class="hm-entry-meta"><span>{_e(entry["kind"])}</span>{date_html}</div>'
         f'<h3 class="hm-entry-title"><a href="{url}">{title}</a></h3>'
         + (f'<p class="hm-entry-format">{_e(file_detail)}</p>' if file_detail else '')
@@ -211,7 +211,7 @@ def render_catalog(entries: list[dict], scope: str, page_url: str) -> str:
     home = page_url == ""
     if scope == "all":
         groups = (("all", "全部"), ("math", "数学"), ("writing", "写作"))
-        if home:
+        if home or page_url == "explore/":
             groups = (("all", "全部"), ("math", "数学"), ("随笔", "随笔"), ("阅读摘记", "阅读"), ("电影", "电影"))
         scopes = '<div class="hm-library-scopes" role="group" aria-label="内容分区">' + "".join(
             f'<button type="button" data-library-scope="{value}" aria-pressed="{str(value == scope).lower()}">{label}</button>'
@@ -250,5 +250,44 @@ def render_catalog(entries: list[dict], scope: str, page_url: str) -> str:
     )
 
 
+
+def render_front(entries: list[dict], page_url: str) -> str:
+    """Keep the front page short, leaving filters and bookmarks in the full lists."""
+    by_id = {entry["id"]: entry for entry in entries}
+    writing = [e for e in entries if e["scope"] == "writing"][:5]
+    maths = [e for e in entries if e["kind"] == "数学随想"][:2]
+    maths.extend(by_id[key] for key in (
+        "pdf-elliptic-pde-lax-milgram", "pdf-bochner-technique", "pdf-harmonic-polynomials"
+    ) if key in by_id)
+
+    def row(entry):
+        url = _e(get_relative_url(entry["url"], page_url))
+        if entry["format"] == "pdf":
+            kind = "讲稿" if entry["kind"] == "讨论班讲稿" else "课程论文"
+            info = f'<small>{kind} · {entry["pages"]} 页</small>'
+        elif entry["scope"] == "writing" and entry["date"]:
+            date = _e(entry["date"])
+            info = f'<time datetime="{date}">{date.replace("-", ".")}</time>'
+        else:
+            info = f'<small>{_e(entry["kind"])}</small>'
+        return f'<li><a href="{url}"><span>{_e(entry["title"])}</span>{info}</a></li>'
+
+    def column(name, url, rows):
+        return (
+            f'<section><div class="hm-front-heading"><h2>{name}</h2>'
+            f'<a href="{_e(get_relative_url(url, page_url))}">全部{name}　→</a></div>'
+            '<ul>' + "".join(row(e) for e in rows) + '</ul></section>'
+        )
+
+    return (
+        '<div class="hm-front" id="content">'
+        + column("写作", "write/", writing)
+        + column("数学", "math/", maths)
+        + '</div>'
+    )
+
+
 def on_page_markdown(markdown, *, page, config, files):
+    if "<!-- hm:front -->" in markdown:
+        return markdown.replace("<!-- hm:front -->", render_front(_catalog, page.url))
     return _marker.sub(lambda match: render_catalog(_catalog, match.group(1), page.url), markdown)

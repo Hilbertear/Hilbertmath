@@ -1,216 +1,174 @@
-(function (global) {
+/* A patch of the associate family of the catenoid and helicoid. */
+(function () {
   "use strict";
 
-  const TWO_PI = Math.PI * 2;
-  const PRESETS = [[2, 3], [3, 4], [5, 6]];
-
-  function normalizePhase(value) {
-    return ((value % 360) + 360) % 360;
+  // H_u = C_v, H_v = -C_u. Every patch has metric cosh(v)^2 (du^2 + dv^2).
+  function associate(u, v, angle) {
+    const r = Math.cosh(v) * Math.cos(angle);
+    const s = Math.sinh(v) * Math.sin(angle);
+    return [
+      r * Math.cos(u) + s * Math.sin(u),
+      r * Math.sin(u) - s * Math.cos(u),
+      v * Math.cos(angle) + u * Math.sin(angle)
+    ];
   }
 
-  function sampleCurve(a, b, phase, segments) {
-    const count = segments === undefined ? 240 : segments;
-    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b < 1 || a > 16 || b > 16 ||
-        !Number.isFinite(phase) || !Number.isInteger(count) || count < 12 || count > 4096) {
-      throw new RangeError("Invalid curve parameters");
-    }
-    const offset = normalizePhase(phase) * Math.PI / 180;
-    return Array.from({ length: count + 1 }, function (_, index) {
-      const t = index / count * TWO_PI;
-      return [180 + 116 * Math.sin(a * t + offset), 86 - 63 * Math.sin(b * t)];
-    });
+  if (typeof module !== "undefined" && module.exports) module.exports = { associate };
+  if (typeof document === "undefined") return;
+  const root = document.querySelector("[data-minimal]");
+  if (!root) return;
+  // Existing links to searches on the old homepage now open the full archive.
+  if (new URLSearchParams(location.search).has("filter")) {
+    location.replace(new URL("explore/" + location.search, location.href));
+    return;
   }
 
-  function curvePath(a, b, phase, segments) {
-    return sampleCurve(a, b, phase, segments).map(function (point, index) {
-      return (index ? "L" : "M") + point[0].toFixed(2) + "," + point[1].toFixed(2);
-    }).join(" ");
-  }
+  const canvas = root.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const buttons = root.querySelectorAll("button");
+  const slider = root.querySelector("input");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const steps = 64, rings = 32;
+  const start = { yaw: .45, pitch: .39, roll: .99 };
+  let view = { ...start };
+  let amount = Number(slider.value), motion = 0, frame = 0, drag;
+  const clip = (x, low, high) => Math.min(high, Math.max(low, x));
 
-  if (typeof module === "object" && module.exports) {
-    module.exports = { normalizePhase: normalizePhase, sampleCurve: sampleCurve, curvePath: curvePath };
-  }
-  if (!global.document || global.__hmMathPlayground) return;
-  global.__hmMathPlayground = true;
+  function draw() {
+    frame = 0;
+    const { yaw, pitch, roll } = view;
+    const az = Math.cos(yaw), bz = Math.sin(yaw);
+    const el = Math.cos(pitch), bl = Math.sin(pitch);
+    const cr = Math.cos(roll), sr = Math.sin(roll);
+    const angle = Math.PI * amount / 200;
+    const dark = document.body.dataset.mdColorScheme === "slate";
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = clip(window.devicePixelRatio * 1.4, 1.5, 3);
+    const pixels = Math.round(w * dpr);
+    if (canvas.width !== pixels || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = pixels;
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w + 1, h + 1);
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
 
-  let cleanup = function () {};
-  function mount() {
-    cleanup();
-    cleanup = function () {};
-    const document = global.document;
-    const figure = document.querySelector("[data-hm-playground]");
-    if (!figure) return;
-    const svg = figure.querySelector("[data-hm-curve]");
-    const trace = figure.querySelector("[data-hm-trace]");
-    const highlight = figure.querySelector("[data-hm-highlight]");
-    const point = figure.querySelector("[data-hm-point]");
-    const phaseInput = figure.querySelector("[data-hm-phase]");
-    const output = figure.querySelector("[data-hm-phase-value]");
-    const play = figure.querySelector("[data-hm-play]");
-    const reset = figure.querySelector("[data-hm-reset]");
-    const controls = figure.querySelector("[data-hm-math-controls]");
-    const ratioButtons = Array.from(figure.querySelectorAll("[data-hm-ratio]"));
-    if (!svg || !trace || !highlight || !point || !phaseInput || !output || !play || !reset || !controls) return;
+    function project([x, y, z]) {
+      const u = x * az - y * bz;
+      const v = x * bz + y * az;
+      const sy = v * bl - z * el;
+      return [cr * u - sr * sy, sr * u + cr * sy, el * v + bl * z];
+    }
+    const grid = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = Math.PI * (i * 2 / steps - 1);
+      const row = [];
+      for (let j = 0; j <= rings; j++) {
+        const v = 1.76 * (j * 2 / rings - 1);
+        const p = project(associate(u, v, angle));
+        left = Math.min(left, p[0]); right = Math.max(right, p[0]);
+        top = Math.min(top, p[1]); bottom = Math.max(bottom, p[1]);
+        row.push(p);
+      }
+      grid.push(row);
+    }
+    const scale = Math.min((w - 20) / (right - left), (h - 16) / (bottom - top));
+    const sx = (w - (left + right) * scale) / 2, sy = (h - (top + bottom) * scale) / 2;
+    grid.forEach(row => row.forEach(p => { p[0] = p[0] * scale + sx; p[1] = p[1] * scale + sy; }));
 
-    const media = global.matchMedia("(prefers-reduced-motion: reduce)");
-    const pointerMedia = global.matchMedia("(pointer: coarse)");
-    const listeners = [];
-    let a = 2, b = 3, phase = 45;
-    let playing = false, frame = 0, lastTime = null, revealFrame = 0;
-    let visible = !global.IntersectionObserver, revealed = false, destroyed = false;
-    let drag = null;
-
-    function listen(target, type, handler, options) {
-      target.addEventListener(type, handler, options);
-      listeners.push(function () { target.removeEventListener(type, handler, options); });
-    }
-    function motionAllowed() {
-      return !media.matches && document.documentElement.dataset.hmMotion !== "off";
-    }
-    function stopReveal() {
-      if (revealFrame) global.cancelAnimationFrame(revealFrame);
-      revealFrame = 0;
-      trace.style.removeProperty("stroke-dasharray");
-      trace.style.removeProperty("stroke-dashoffset");
-      figure.classList.remove("is-revealing");
-    }
-    function stop() {
-      playing = false;
-      if (frame) global.cancelAnimationFrame(frame);
-      frame = 0;
-      lastTime = null;
-      play.textContent = "播放";
-      play.setAttribute("aria-pressed", "false");
-      stopReveal();
-    }
-    function render(updateLabel) {
-      const path = curvePath(a, b, phase);
-      trace.setAttribute("d", path);
-      highlight.setAttribute("d", path);
-      const start = sampleCurve(a, b, phase, 12)[0];
-      point.setAttribute("cx", start[0].toFixed(2));
-      point.setAttribute("cy", start[1].toFixed(2));
-      const degrees = Math.round(phase);
-      phaseInput.value = String(degrees);
-      output.textContent = degrees + "°";
-      phaseInput.setAttribute("aria-valuetext", degrees + " 度");
-      if (updateLabel) {
-        const title = svg.querySelector("title");
-        if (title) title.textContent = "利萨如曲线：频率比 " + a + " 比 " + b + "，相位 " + degrees + " 度";
-        figure.querySelector("[data-hm-current-ratio]").textContent = a + " : " + b;
-        figure.querySelector("[data-hm-formula]").textContent = "x = sin(" + a + "t + φ); y = sin(" + b + "t)";
-        ratioButtons.forEach(function (button) {
-          button.setAttribute("aria-pressed", String(button.dataset.hmRatio === a + ":" + b));
-        });
+    const faces = [];
+    for (let i = 0; i < steps; i++) {
+      const u = Math.PI * ((2 * i + 1) / steps - 1);
+      for (let j = 0; j < rings; j++) {
+        const v = 1.76 * ((2 * j + 1) / rings - 1);
+        const points = [grid[i][j], grid[i+1][j], grid[i+1][j+1], grid[i][j+1]];
+        const depth = points.reduce((s, p) => s + p[2], 0) / 4;
+        const r = 1 / Math.cosh(v);
+        const n = project([Math.cos(u) * r, Math.sin(u) * r, -Math.tanh(v)]);
+        const light = (.7 * n[2] - .42 * n[0] - .54 * n[1]) * Math.sign(n[2]);
+        faces.push({ points, i, j, depth, light });
       }
     }
-    function evolve(time) {
-      frame = 0;
-      if (!playing || destroyed || !visible || document.hidden || !motionAllowed()) { stop(); render(true); return; }
-      if (lastTime !== null) phase = normalizePhase(phase + Math.min(time - lastTime, 80) * .012);
-      lastTime = time;
-      render(false);
-      frame = global.requestAnimationFrame(evolve);
+    faces.sort((a, b) => a.depth - b.depth);
+    ctx.lineJoin = ctx.lineCap = "round";
+    const border = dark ? "#b4dacf" : "#133f35";
+    function line(p, q, color, width) {
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+      ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke();
     }
-    function reveal() {
-      if (revealed || document.hidden || !visible || !motionAllowed()) return;
-      revealed = true;
-      const start = global.performance.now();
-      figure.classList.add("is-revealing");
-      trace.style.strokeDasharray = "1";
-      trace.style.strokeDashoffset = "1";
-      function tick(time) {
-        if (destroyed || document.hidden || !visible || !motionAllowed()) { stopReveal(); return; }
-        const progress = Math.min(1, (time - start) / 1200);
-        trace.style.strokeDashoffset = String(1 - progress);
-        if (progress < 1) revealFrame = global.requestAnimationFrame(tick);
-        else stopReveal();
-      }
-      revealFrame = global.requestAnimationFrame(tick);
+    for (const { points: [p, q, r, s], i, j, light, depth } of faces) {
+      const value = Math.round((dark ? 29 : 73) + light * (dark ? 17 : 20) + depth * 1.9);
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+      ctx.lineTo(r[0], r[1]); ctx.lineTo(s[0], s[1]); ctx.closePath();
+      ctx.fillStyle = "hsl(159 22% " + value + "%)";
+      ctx.fill();
+      ctx.lineWidth = .54;
+      ctx.strokeStyle = dark ? "rgba(174,222,203,.55)" : "rgba(11,63,52,.63)";
+      ctx.stroke();
+      if (j === 0) line(p, q, border, 1.3);
+      if (j === rings - 1) line(s, r, border, 1.3);
+      if (i === 0) line(p, s, border, 1.1);
+      if (i === steps - 1) line(q, r, border, 1.1);
+      // Trace the waist circle as it unrolls into the straight axis.
+      if (j === rings/2) line(p, q, dark ? "#ffb195" : "#a03a21", 1.8);
+      if (j === rings/2 - 1) line(s, r, dark ? "#ffb195" : "#a03a21", 1.8);
     }
-    function syncMotion() {
-      if (!motionAllowed()) { stop(); render(true); }
-      play.disabled = !motionAllowed();
-      play.title = motionAllowed() ? "缓慢改变相位；再次点击暂停" : "动效已关闭，仍可手动调节相位";
-    }
-    function syncPointerHint() {
-      figure.querySelector("#hm-math-hint").textContent = pointerMedia.matches ? "调节相位，观察曲线" : "拖动曲线或调节相位";
-    }
-
-    ratioButtons.forEach(function (button) {
-      listen(button, "click", function () {
-        const next = button.dataset.hmRatio.split(":").map(Number);
-        if (!PRESETS.some(function (preset) { return preset[0] === next[0] && preset[1] === next[1]; })) return;
-        stop(); revealed = true; a = next[0]; b = next[1]; render(true);
-      });
-    });
-    listen(phaseInput, "input", function () {
-      stop(); revealed = true; phase = Number(phaseInput.value); render(true);
-    });
-    listen(play, "click", function () {
-      revealed = true;
-      if (playing) { stop(); render(true); return; }
-      if (!motionAllowed() || document.hidden || !visible) return;
-      stopReveal(); playing = true; lastTime = null;
-      play.textContent = "暂停";
-      play.setAttribute("aria-pressed", "true");
-      frame = global.requestAnimationFrame(evolve);
-    });
-    listen(reset, "click", function () {
-      stop(); revealed = true; a = 2; b = 3; phase = 45; render(true);
-    });
-    listen(svg, "pointerdown", function (event) {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
-      stop(); revealed = true;
-      drag = { id: event.pointerId, x: event.clientX, phase: phase };
-      svg.setPointerCapture(event.pointerId);
-      event.preventDefault();
-    });
-    listen(svg, "pointermove", function (event) {
-      if (!drag || drag.id !== event.pointerId) return;
-      const width = svg.getBoundingClientRect().width;
-      if (!width) return;
-      phase = Math.round(normalizePhase(drag.phase + (event.clientX - drag.x) / width * 360));
-      render(true);
-    });
-    function endDrag() { drag = null; }
-    listen(svg, "pointerup", endDrag);
-    listen(svg, "pointercancel", endDrag);
-    listen(svg, "lostpointercapture", endDrag);
-    listen(document, "visibilitychange", function () {
-      if (document.hidden) { stop(); render(true); } else reveal();
-    });
-    listen(document, "hm:motion-change", syncMotion);
-    if (media.addEventListener) listen(media, "change", syncMotion);
-    else if (media.addListener) { media.addListener(syncMotion); listeners.push(function () { media.removeListener(syncMotion); }); }
-    if (pointerMedia.addEventListener) listen(pointerMedia, "change", syncPointerHint);
-
-    let observer = null;
-    if (global.IntersectionObserver) {
-      observer = new global.IntersectionObserver(function (entries) {
-        visible = entries.some(function (entry) { return entry.isIntersecting; });
-        if (!visible) { stop(); render(true); } else reveal();
-      }, { threshold: .1 });
-      observer.observe(figure);
-    }
-    render(true);
-    syncMotion();
-    syncPointerHint();
-    controls.hidden = false;
-    figure.classList.add("is-ready");
-    if (!observer) reveal();
-
-    cleanup = function () {
-      destroyed = true;
-      stop();
-      if (observer) observer.disconnect();
-      listeners.forEach(function (remove) { remove(); });
-      controls.hidden = true;
-      figure.classList.remove("is-ready");
-    };
   }
+  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
 
-  if (global.document$ && typeof global.document$.subscribe === "function") global.document$.subscribe(mount);
-  else if (global.document.readyState === "loading") global.document.addEventListener("DOMContentLoaded", mount, { once: true });
-  else mount();
-})(typeof window !== "undefined" ? window : globalThis);
+  function select(value) {
+    amount = value;
+    slider.value = String(Math.round(value));
+    const name = value === 0 ? "悬链面" : value === 100 ? "螺旋面" : "等距变形 " + Math.round(value) + "%";
+    slider.setAttribute("aria-valuetext", name);
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.surface) === value)));
+    schedule();
+  }
+  function change(target) {
+    cancelAnimationFrame(motion);
+    const from = amount;
+    if (from === target || reduced.matches || document.documentElement.dataset.hmMotion === "off") {
+      select(target);
+      return;
+    }
+    const begin = performance.now();
+    function step(time) {
+      const t = clip((time - begin) / 1050, 0, 1);
+      select(t === 1 ? target : from + (target - from) * (.5 - .5 * Math.cos(Math.PI * t)));
+      if (t < 1) motion = requestAnimationFrame(step);
+    }
+    motion = requestAnimationFrame(step);
+  }
+  slider.addEventListener("input", () => { cancelAnimationFrame(motion); select(Number(slider.value)); });
+  buttons.forEach(b => b.addEventListener("click", () => change(Number(b.dataset.surface))));
+  canvas.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, ...view };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!drag || !canvas.hasPointerCapture(e.pointerId)) return;
+    view.yaw = drag.yaw + (e.clientX - drag.x) * 6 / canvas.clientWidth;
+    view.pitch = clip(drag.pitch + (e.clientY - drag.y) * 3 / canvas.clientHeight, -1.48, 1.48);
+    schedule();
+  });
+  canvas.addEventListener("lostpointercapture", () => { drag = null; });
+  canvas.addEventListener("dblclick", () => { view = { ...start }; schedule(); });
+  canvas.addEventListener("keydown", e => {
+    if (e.key === "Home") view = { ...start };
+    else if (e.key === "ArrowRight") view.yaw += .13;
+    else if (e.key === "ArrowLeft") view.yaw -= .13;
+    else if (e.key === "ArrowUp") view.pitch = Math.min(1.48, view.pitch + .13);
+    else if (e.key === "ArrowDown") view.pitch = Math.max(-1.48, view.pitch - .13);
+    else return;
+    e.preventDefault(); schedule();
+  });
+  root.hidden = false;
+  if (typeof ResizeObserver === "function") new ResizeObserver(schedule).observe(canvas);
+  else window.addEventListener("resize", schedule);
+  new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+  select(amount);
+})();

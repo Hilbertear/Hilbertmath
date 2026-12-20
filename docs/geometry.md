@@ -6,11 +6,9 @@ comments: false
 
 # 微分几何
 
-这里记录微分几何课程中完成的学习材料。
-
 ## 黎曼几何
 
-这篇课程论文从 Riemann 测度与微分算子出发，介绍 Bochner 公式，并讨论它在 Hodge 理论和 Cheeger–Gromoll 分裂定理中的应用。
+这篇期中小论文从 Riemann 测度和微分算子讲起，介绍了 Bochner 公式及其在 Hodge 理论和 Cheeger–Gromoll 分裂定理中的应用。
 
 <div class="hm-resource-list" markdown>
 

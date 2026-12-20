@@ -11,5 +11,5 @@ comments: false
 <!-- hm:front -->
 
 <nav class="hm-below" aria-label="更多内容" markdown>
-[论文介绍](papers/index.md)　[全部文章](explore.md)　[标签](tags.md)　[留言板](guestbook.md)
+[论文介绍](papers/index.md)　[全部文章](explore.md)　[标签](tags.md)　[留言板](guestbook.md)　[个人 Skill](skill/index.html)
 </nav>

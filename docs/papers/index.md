@@ -18,11 +18,11 @@ hide:
 
 <p class="paper-kicker">预印本　·　AIMPL 2.5</p>
 
-## [球面上的两个零点](aimpl-2-5.md) {#branched-covers-and-fiberwise-degeneration-along-weak-kahler-geodesics}
+## [Branched Covers and Fiberwise Degeneration along Weak Kähler Geodesics](https://arxiv.org/abs/2611.07451) {#branched-covers-and-fiberwise-degeneration-along-weak-kahler-geodesics lang="en"}
 
 弱 Kähler 测地线的两个端点都正定，中间的度量还会退化吗？我们在黎曼球面上取了一个二重覆盖。沿着测地线走到中间，纤维形式在两个分歧点处同时消失。
 
-<p class="paper-citation" lang="en">Branched Covers and Fiberwise Degeneration along Weak Kähler Geodesics</p>
+<p class="paper-illustration" markdown="span">[球面上的两个零点　→](aimpl-2-5.md)</p>
 
 <p class="paper-links" markdown="span">[arXiv:2611.07451 ↗](https://arxiv.org/abs/2611.07451) [论文 PDF ↗](https://arxiv.org/pdf/2611.07451)</p>
 

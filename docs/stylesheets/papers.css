@@ -66,21 +66,18 @@
   text-wrap: balance;
 }
 .md-typeset .hm-paper-entry h2 a { color: inherit; text-decoration: none; }
-.md-typeset .hm-paper-feature h2 {
-  font: 500 clamp(26px, 3vw, 33px)/1.55 var(--hm-serif);
-  letter-spacing: .045em;
+.md-typeset .hm-paper-feature h2 { font-size: clamp(23px, 3vw, 33px); }
+.md-typeset .hm-paper-feature p:not([class]) { margin: 12px 0 8px; }
+.md-typeset .hm-paper-feature .paper-illustration {
+  margin: 0;
+  font: 17px/1.6 var(--hm-serif);
 }
-.md-typeset .hm-paper-feature h2 a::after {
-  content: " →";
-  font: 17px var(--hm-sans);
+.md-typeset .hm-paper-feature .paper-illustration a {
+  display: inline-block;
+  padding-block: 9px;
   color: var(--figure-red);
 }
-.md-typeset .hm-paper-feature p:not([class]) { margin: 12px 0 15px; }
-.md-typeset .hm-paper-entry .paper-citation {
-  color: var(--figure-muted);
-  font: italic 16px/1.4 var(--paper-roman);
-  margin-top: 18px;
-}
+.md-typeset .hm-paper-feature .paper-illustration + .paper-links { margin-top: 4px; }
 .md-typeset .hm-paper-entry .paper-links {
   display: flex;
   flex-wrap: wrap;

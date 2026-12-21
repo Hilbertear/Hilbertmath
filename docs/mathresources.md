@@ -29,8 +29,9 @@ comments: false
 ## 其他个人主页
 
 - [石亚龙](http://maths.nju.edu.cn/~yshi/)　南京大学数学系<br>
-  石老师的《从微积分到上同调》的课程讲得特别清楚，适合第一次学上同调的同学听；石老师多复变的讲义写得也十分平易近人，在BICMR讲了好几次，网上也有视频录播课，强推这两个讲义和课程！
+  <span class="hm-resource-note">石老师的《从微积分到上同调》的课程讲得特别清楚，适合第一次学上同调的同学听；石老师多复变的讲义写得也十分平易近人，在BICMR讲了好几次，网上也有视频录播课，强推这两个讲义和课程！</span>
 - [袁域](https://sites.math.washington.edu/~yuan/)　华盛顿大学数学系
 - [刘思齐](http://blog.siqiliu.com/cn/note/)　课程、笔记与文章
-- [李思](https://sili-math.github.io/)
+- [李思](https://sili-math.github.io/)<br>
+  <span class="hm-resource-note">李思老师的《电磁学与几何》是本好书，从这里我第一次知道麦克斯韦方程组如何用微分形式表达，以及曲率和力的关系。</span>
 - [汪徐家](https://maths-people.anu.edu.au/~wang/)　澳大利亚国立大学

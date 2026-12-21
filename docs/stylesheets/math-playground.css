@@ -232,14 +232,14 @@ html[data-reading-focus="true"] .hm-reading-body .md-tags { display: none; }
   margin: 0;
   padding: 16px 0;
 }
-.hm-resource-list .hm-resource-note {
+.md-typeset .hm-resource-note {
   display: block;
   margin: .65rem 0 0;
   font-family: var(--hm-serif);
   font-size: .79rem;
   color: var(--hm-muted);
 }
-.hm-resource-list .hm-resource-note time { font-family: var(--hm-sans); font-size: .67rem; }
+.md-typeset .hm-resource-note time { font-family: var(--hm-sans); font-size: .67rem; }
 
 html[data-reading-focus="true"] :is(.md-header, .md-footer, .hm-comments) { visibility: hidden; }
 @media (min-width: 76.25em) {
